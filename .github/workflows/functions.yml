@@ -1,0 +1,33 @@
+name: Platby – serverové funkce
+
+# Nasadí funkce checkout, stripe-webhook a order-status do Supabase (projekt Kod Vedomi).
+# Potřebuje v GitHubu tajný údaj SUPABASE_ACCESS_TOKEN (Settings → Secrets and variables → Actions).
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/functions/**', 'src/content.js', 'scripts/catalog.mjs', '.github/workflows/functions.yml']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT: elhsbhpzxotlqfmpforc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/catalog.mjs
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Nasazení funkcí
+        run: |
+          for f in checkout stripe-webhook order-status; do
+            supabase functions deploy "$f" --project-ref "$PROJECT" --no-verify-jwt --use-api
+          done

@@ -8,6 +8,16 @@ import { bootContent } from './lib/store.js';
 
 bootContent();
 
+// ?platby-test zapne platbu kartou jen v tomto prohlížeči (na vyzkoušení), ?platby-vypnout ji zase vypne
+{
+  const q = new URLSearchParams(location.search);
+  try {
+    if (q.has('platby-test')) localStorage.setItem('kv-pay-test', '1');
+    if (q.has('platby-vypnout')) localStorage.removeItem('kv-pay-test');
+  } catch {}
+  if (q.has('platby-test') || q.has('platby-vypnout')) { q.delete('platby-test'); q.delete('platby-vypnout'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '') + location.hash); }
+}
+
 import { Component } from 'react';
 // Když administrace narazí na chybu, ukáže ji místo prázdné obrazovky.
 class AdminBoundary extends Component {

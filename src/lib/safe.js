@@ -7,7 +7,7 @@ const HTML_CFG = {
   ALLOWED_ATTR: ['href', 'title', 'target', 'rel'],
   ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:|#)/i
 };
-DOMPurify.addHook('afterSanitizeAttributes', n => {
+DOMPurify.addHook?.('afterSanitizeAttributes', n => {
   if (n.tagName === 'A' && /^https?:/i.test(n.getAttribute('href') || '')) { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); }
 });
 export const cleanHtml = h => DOMPurify.sanitize(String(h ?? ''), HTML_CFG);

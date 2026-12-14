@@ -48,6 +48,7 @@ export const productFields = [
   { k: 'variants', label: 'Varianty (zákazník vybírá)', type: 'tags', half: true, placeholder: 'např. Růženín' },
   { k: 'physical', label: 'Fyzický produkt – posílá se poštou', type: 'bool', half: true },
   { k: 'digital', label: 'Digitální (PDF ke stažení po zaplacení)', type: 'bool', half: true },
+  { k: 'file', label: 'Soubor ke stažení (jen u digitálních)', help: 'Přesný název PDF nahraného v Supabase → Storage → downloads, např. atlas-kyvadla.pdf. Zákazník dostane odkaz hned po zaplacení.' },
   { k: 'best', label: 'Zvýraznit („Dárkový set“)', type: 'bool', half: true },
   { k: 'soon', label: 'Již brzy (nelze koupit)', type: 'bool', half: true }
 ];

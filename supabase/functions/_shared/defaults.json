@@ -1,0 +1,278 @@
+{
+ "shop": {
+  "subtitle": "Nástroje a inspirace pro tvou vědomou cestu.",
+  "lead": "Vyber si osobní vedení, rozbor, online program nebo něco pro svůj každodenní rituál.",
+  "categories": [
+   {
+    "id": "produkty",
+    "img": "prod-atlas-set",
+    "title": "Produkty",
+    "text": "Kyvadla, Atlas kyvadla v dárkovém balení a další pomocníci pro tvou praxi.",
+    "cta": "Prohlédnout produkty"
+   },
+   {
+    "id": "koucink",
+    "img": "shop-koucink",
+    "title": "Koučink",
+    "text": "Osobní podpora a prostor pro tvou změnu.",
+    "cta": "Prohlédnout nabídku"
+   },
+   {
+    "id": "rozbory",
+    "img": "shop-numero",
+    "title": "Numero rozbory",
+    "text": "Numerologický a karmologický rozbor – tvůj osobní kód i životní vzorce.",
+    "cta": "Vybrat rozbor"
+   },
+   {
+    "id": "programy",
+    "img": "shop-programy",
+    "title": "Online programy",
+    "text": "Tvá cesta do hloubky, vlastním tempem.",
+    "cta": "Prohlédnout programy"
+   },
+   {
+    "id": "audio",
+    "img": "shop-audio",
+    "title": "Audionahrávky",
+    "text": "Vedené meditace, afirmace a podprahové nahrávky.",
+    "cta": "Prohlédnout nahrávky",
+    "soon": true
+   },
+   {
+    "id": "ebooky",
+    "img": "prod-atlas-kyvadlo",
+    "title": "E-knihy",
+    "text": "Atlas kyvadla v PDF ke stažení a další poznání Kódu Vědomí.",
+    "cta": "Prohlédnout e-knihy"
+   }
+  ],
+  "detail": {
+   "koucink": {
+    "title": "Koučink – prostor pro tvou změnu",
+    "intro": "První krok můžeš udělat nezávazně. Úvodní setkání v délce 40 minut je zdarma. Seznámíme se, probereme, co právě řešíš, a získáš ukázku mé práce. Společně zjistíme, zda ti můj přístup vyhovuje.",
+    "free": "Domluvit setkání zdarma",
+    "groups": [
+     {
+      "title": "Osobní koučink",
+      "items": [
+       {
+        "name": "Samostatná konzultace",
+        "meta": "60 minut",
+        "price": 3500
+       },
+       {
+        "name": "Balíček 5 hodin",
+        "meta": "1 hodina týdně po dobu 5 týdnů · 5 setkání",
+        "price": 15000,
+        "perks": [
+         "Přístup na HeroHero zdarma na 5 týdnů",
+         "Sleva 5 % na online programy"
+        ],
+        "note": "Jedna hodina vychází na 3 000 Kč"
+       },
+       {
+        "name": "Balíček 10 hodin",
+        "meta": "1 hodina týdně po dobu 10 týdnů · 10 setkání",
+        "price": 30000,
+        "perks": [
+         "Přístup na HeroHero zdarma na 10 týdnů",
+         "Sleva 10 % na online programy",
+         "Numerologický rozbor v ceně"
+        ],
+        "note": "Jedna hodina vychází na 3 000 Kč",
+        "best": true
+       }
+      ]
+     },
+     {
+      "title": "Online koučink",
+      "lead": "Individuální konzultace online, odkudkoli se právě nacházíš. Zatím jako jednotlivé konzultace, bez balíčků.",
+      "items": [
+       {
+        "name": "Online konzultace",
+        "meta": "60 minut",
+        "price": 1500
+       },
+       {
+        "name": "Online konzultace",
+        "meta": "90 minut",
+        "price": 2000
+       }
+      ]
+     }
+    ]
+   },
+   "rozbory": {
+    "title": "Numero rozbory",
+    "intro": "Vyber si, kterým směrem se chceš podívat hlouběji. Podrobný obsah rozborů a způsob jejich předání budou brzy doplněny. Numerologický rozbor je také bonusem balíčku 10 hodin koučinku.",
+    "subs": [
+     {
+      "id": "numero",
+      "img": "shop-numero",
+      "title": "Numerologický rozbor",
+      "text": "Datum narození jako mapa tvých darů a výzev."
+     },
+     {
+      "id": "karmo",
+      "img": "shop-karmo",
+      "title": "Karmologický rozbor",
+      "text": "Pohled na životní vzorce a souvislosti."
+     }
+    ],
+    "groups": [
+     {
+      "id": "numero",
+      "title": "Numerologický rozbor",
+      "items": [
+       {
+        "name": "Numerologický rozbor",
+        "meta": "Osobní rozbor podle data narození",
+        "price": null
+       },
+       {
+        "name": "Tarotová numerologie + výklad",
+        "meta": "Propojení čísel a tarotových archetypů",
+        "price": 4500
+       }
+      ]
+     },
+     {
+      "id": "karmo",
+      "title": "Karmologický rozbor",
+      "items": [
+       {
+        "name": "Karmologický rozbor",
+        "meta": "Pohled na životní vzorce a souvislosti",
+        "price": 3000
+       }
+      ]
+     }
+    ]
+   },
+   "programy": {
+    "title": "Online programy",
+    "intro": "Na programech právě pracuji. Podrobné popisy, obsah a průběh budou doplněny – můžeš se ale už teď nechat zapsat mezi první zájemce.",
+    "groups": [
+     {
+      "items": [
+       {
+        "name": "Sebeláska",
+        "meta": "Online program",
+        "price": 3333,
+        "soon": true
+       },
+       {
+        "name": "Cyklická žena",
+        "meta": "Online program",
+        "price": 5555,
+        "soon": true
+       },
+       {
+        "name": "Velký transformační program",
+        "meta": "8 týdnů",
+        "price": 8888,
+        "soon": true
+       }
+      ]
+     }
+    ]
+   },
+   "produkty": {
+    "title": "Produkty",
+    "intro": "Pomocníci pro tvou každodenní praxi. Fyzické produkty posíláme Zásilkovnou, ceny jsou včetně DPH.",
+    "products": [
+     {
+      "name": "Balíček Kódu Vědomí",
+      "meta": "Atlas kyvadla + Kyvadlo Anděl strážný v dárkovém balení",
+      "text": "Praktický průvodce prací s kyvadlem v kroužkové vazbě a kyvadlo Anděl strážný v dárkové krabičce. Krásný dárek pro tebe i tvé blízké.",
+      "img": "prod-atlas-set",
+      "price": 1500,
+      "physical": true,
+      "best": true
+     },
+     {
+      "name": "Kyvadlo Anděl strážný",
+      "meta": "v dárkové krabičce",
+      "text": "Kyvadlo s andělskými křídly a přívěskem stromu života, uložené v dárkové krabičce s mašlí.",
+      "img": "prod-kyvadla",
+      "price": 350,
+      "physical": true,
+      "variants": [
+       "Růženín",
+       "Křišťál",
+       "Ametyst"
+      ]
+     },
+     {
+      "name": "Měděná konvice a plecháčky Araël",
+      "text": "Dárkové balení: ručně tepaná měděná konvice (2 l) a dva plecháčky (550 ml).",
+      "img": "shop-produkty",
+      "soon": true
+     },
+     {
+      "name": "Magnety Kódu Vědomí",
+      "text": "Magnety s posvátnou geometrií – láska, zdraví, štěstí, vitalita, hojnost, vděčnost.",
+      "img": "shop-magnet",
+      "soon": true
+     },
+     {
+      "name": "Léčivé kameny",
+      "text": "Kameny a krystaly pro tvou každodenní praxi.",
+      "img": "prod-kameny",
+      "soon": true
+     }
+    ],
+    "groups": []
+   },
+   "audio": {
+    "title": "Audionahrávky",
+    "intro": "Vedené meditace, afirmace a podprahové nahrávky ke stažení. Připravujeme – zapiš se a dáme ti vědět jako první.",
+    "groups": []
+   },
+   "ebooky": {
+    "title": "E-knihy",
+    "intro": "Poznání Kódu Vědomí ke čtení, kdykoli a kdekoli. E-knihu dostaneš po zaplacení e-mailem jako odkaz ke stažení.",
+    "products": [
+     {
+      "name": "Atlas kyvadla",
+      "meta": "E-kniha v PDF ke stažení",
+      "text": "Kompletní průvodce prací s kyvadlem: základy a principy, testovací tabulky a šablony, diagnostika a harmonizace, ochrana a očista, rituály a pokročilé techniky.",
+      "img": "prod-atlas-kyvadlo",
+      "price": 500,
+      "digital": true,
+      "file": "atlas-kyvadla.pdf"
+     }
+    ],
+    "groups": []
+   }
+  }
+ },
+ "checkout": {
+  "shipping": [
+   {
+    "id": "email",
+    "label": "Elektronicky e-mailem",
+    "note": "služby, rozbory, programy, e-knihy",
+    "price": 0,
+    "digital": true
+   },
+   {
+    "id": "zasilkovna",
+    "label": "Zásilkovna",
+    "note": "výdejní místo nebo Z-BOX",
+    "price": 89
+   },
+   {
+    "id": "balikovna",
+    "label": "Balíkovna",
+    "note": "výdejní místo České pošty",
+    "price": 79
+   }
+  ],
+  "giftWrap": {
+   "label": "Dárkové balení s poštou",
+   "price": 99
+  }
+ }
+}

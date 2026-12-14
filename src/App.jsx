@@ -18,11 +18,12 @@ import Sonia from './pages/Sonia.jsx';
 import Contact from './pages/Contact.jsx';
 import Cart from './pages/Cart.jsx';
 import Legal from './pages/Legal.jsx';
+import Thanks from './pages/Thanks.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PAGES = { domu: Home, 'o-mne': About, komunita: Community, blog: Blog, eshop: Shop, sonia: Sonia, kontakt: Contact, kosik: Cart, podminky: Legal, gdpr: Legal, reklamace: Legal };
-const TITLES = { ...Object.fromEntries(nav.map(n => [n.id, n.label])), kontakt: 'Kontakt', kosik: 'Košík', podminky: 'Obchodní podmínky', gdpr: 'Ochrana osobních údajů', reklamace: 'Reklamační řád' };
+const PAGES = { domu: Home, 'o-mne': About, komunita: Community, blog: Blog, eshop: Shop, sonia: Sonia, kontakt: Contact, kosik: Cart, dekujeme: Thanks, podminky: Legal, gdpr: Legal, reklamace: Legal };
+const TITLES = { ...Object.fromEntries(nav.map(n => [n.id, n.label])), kontakt: 'Kontakt', kosik: 'Košík', dekujeme: 'Děkujeme', podminky: 'Obchodní podmínky', gdpr: 'Ochrana osobních údajů', reklamace: 'Reklamační řád' };
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const readHash = () => decodeURIComponent(location.hash.replace('#', ''));
 // #eshop-koucink → stránka eshop, podstránka koucink

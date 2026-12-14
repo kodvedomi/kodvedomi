@@ -330,7 +330,7 @@ const OPS = {
   subscribers: { title: 'Odběratelé a Kód života', text: 'Kdo se přihlásil k newsletteru nebo vyplnil „Kód tvého života“. Seznam půjde stáhnout do Excelu (CSV).' },
   admins: { title: 'Správci', text: 'Kdo se smí přihlásit do administrace (Sonia a Nela).' }
 };
-const STATUS = ['nová', 'zaplaceno', 'odesláno', 'vyřízeno', 'zrušeno'];
+const STATUS = ['nová', 'čeká na platbu', 'zaplaceno', 'odesláno', 'vyřízeno', 'nezaplaceno', 'zrušeno'];
 const csv = rows => {
   const keys = [...new Set(rows.flatMap(r => Object.keys(r)))];
   const esc = v => `"${String(typeof v === 'object' && v ? JSON.stringify(v) : v ?? '').replace(/"/g, '""')}"`;
