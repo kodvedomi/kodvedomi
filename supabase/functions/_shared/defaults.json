@@ -41,7 +41,7 @@
    },
    {
     "id": "ebooky",
-    "img": "prod-atlas-kyvadlo",
+    "img": "prod-atlas-ebook",
     "title": "E-knihy",
     "text": "Atlas kyvadla v PDF ke stažení a další poznání Kódu Vědomí.",
     "cta": "Prohlédnout e-knihy"
@@ -237,8 +237,8 @@
      {
       "name": "Atlas kyvadla",
       "meta": "E-kniha v PDF ke stažení",
-      "text": "Kompletní průvodce prací s kyvadlem: základy a principy, testovací tabulky a šablony, diagnostika a harmonizace, ochrana a očista, rituály a pokročilé techniky.",
-      "img": "prod-atlas-kyvadlo",
+      "text": "Kompletní praktický průvodce pro všechny, kteří chtějí naplno využít sílu kyvadla v každodenním životě: základy práce s kyvadlem, radionické tabulky a praktické pomůcky, harmonizace, očista a ochrana, vztahy, zdraví, energie a prostředí, tipy, postupy a pokročilé techniky. 30 stran v PDF.",
+      "img": "prod-atlas-ebook",
       "price": 500,
       "digital": true,
       "file": "atlas-kyvadla.pdf"
