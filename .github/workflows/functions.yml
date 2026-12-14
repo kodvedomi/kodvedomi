@@ -29,5 +29,5 @@ jobs:
       - name: Nasazení funkcí
         run: |
           for f in checkout stripe-webhook order-status; do
-            supabase functions deploy "$f" --project-ref "$PROJECT" --no-verify-jwt --use-api
+            supabase functions deploy "$f" --remote="$PROJECT" --no-verify-jwt --use-api --yes
           done
