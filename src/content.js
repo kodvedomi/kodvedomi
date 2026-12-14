@@ -320,9 +320,6 @@ export const blog = {
         { p: 'Pokud ho chceš vyzkoušet, začni kapkou na malé ploše zdravé kůže na předloktí. Na obličej bych použila samotnou jojobu. Eugenol z hřebíčku může citlivou pleť podráždit.' }
       ]
     },
-    { demo: true, tag: 'Inspirace', img: 'blog-1', title: 'Ráno, které začíná u tebe', text: 'Malé rituály pro vědomější začátek dne.' },
-    { demo: true, tag: 'Komunita', img: 'blog-6', title: 'Prostor pro společné zastavení', text: 'Inspirace pro budoucí komunitní setkání.' },
-    { demo: true, tag: 'Inspirace', img: 'blog-5', title: 'Chvíle ticha uprostřed běžného dne', text: 'Jak si vytvořit prostor pro sebe.' }
   ]
 };
 

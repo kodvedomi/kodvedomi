@@ -204,7 +204,8 @@ function RecoveryStep({ onDone }) {
 function BlogEditor({ value, onChange }) {
   const [edit, setEdit] = useState(null);
   const [q, setQ] = useState('');
-  const posts = value.posts || [];
+  // ukázkové články z šablony se v administraci ani na webu nezobrazují
+  const posts = (value.posts || []).filter(p => !p.demo);
   const setPosts = p => onChange({ ...value, posts: p });
   const tags = (value.filters || []).filter(t => t !== 'Vše');
 

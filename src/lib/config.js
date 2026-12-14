@@ -7,4 +7,4 @@ export const SUPABASE = {
 
 // Odesílání formulářů na e-mail Sonii přes Web3Forms (web3forms.com).
 // Klíč je veřejný (smí být v kódu) – určuje, na jaký e-mail zprávy chodí.
-export const FORMS_KEY = '';
+export const FORMS_KEY = '3c73dc95-79c4-4087-a077-cda7e695ae66';

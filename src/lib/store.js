@@ -83,7 +83,7 @@ export function bootContent() {
 // Pomocníci pro blog
 export const slugify = t => String(t || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const postSlug = p => p.slug || slugify(p.title);
-export const visiblePosts = () => (C.blog.posts || []).filter(p => !p.draft).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+export const visiblePosts = () => (C.blog.posts || []).filter(p => !p.draft && !p.demo).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 export const featuredPost = () => { const v = visiblePosts(); return v.find(p => p.featured) || v[0]; };
 
 // Odeslání formuláře do databáze (objednávka, zpráva, odběr). Bez databáze nic nedělá – formuláře jdou e-mailem.
