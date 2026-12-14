@@ -53,7 +53,7 @@ function Prod({ p }) {
         </div>
       )}
       {p.price && <p className="offer__price">{czk(p.price)}<small> vč. DPH{p.physical ? ' + doprava' : ''}</small></p>}
-      {p.digital && <p className="offer__note">Odkaz ke stažení PDF ti přijde e-mailem po zaplacení.</p>}
+      {p.digital && <p className="offer__note">Hned po zaplacení si PDF stáhneš tlačítkem na webu. Odkaz ke stažení platí 7 dní.</p>}
       {p.price && !p.soon && <AddBtn it={it} />}
     </article>
   );

@@ -399,7 +399,7 @@ export const shop = {
     },
     ebooky: {
       title: 'E-knihy',
-      intro: 'Poznání Kódu Vědomí ke čtení, kdykoli a kdekoli. E-knihu dostaneš po zaplacení e-mailem jako odkaz ke stažení.',
+      intro: 'Poznání Kódu Vědomí ke čtení, kdykoli a kdekoli. E-knihu si stáhneš hned po zaplacení – na webu se ti objeví tlačítko ke stažení. Odkaz platí 7 dní, ulož si proto soubor do počítače nebo telefonu.',
       products: [
         { name: 'Atlas kyvadla', meta: 'E-kniha v PDF ke stažení', text: 'Kompletní průvodce prací s kyvadlem: základy a principy, testovací tabulky a šablony, diagnostika a harmonizace, ochrana a očista, rituály a pokročilé techniky.', img: 'prod-atlas-kyvadlo', price: 500, digital: true, file: 'atlas-kyvadla.pdf' }
       ],
