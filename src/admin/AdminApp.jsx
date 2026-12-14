@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import './admin.css';
 import { img, m } from '../content.js';
-import { DEFAULTS, slugify } from '../lib/store.js';
+import { DEFAULTS, slugify, isTemplateDemo } from '../lib/store.js';
 import { Field, Fields } from './fields.jsx';
 import * as S from './schemas.js';
 import * as B from './backend.js';
@@ -204,8 +204,8 @@ function RecoveryStep({ onDone }) {
 function BlogEditor({ value, onChange }) {
   const [edit, setEdit] = useState(null);
   const [q, setQ] = useState('');
-  // ukázkové články z šablony se v administraci ani na webu nezobrazují
-  const posts = (value.posts || []).filter(p => !p.demo);
+  // původní ukázky ze šablony se nezobrazují; přepsané ukázky jsou skutečné články (značku ukázky jim při uložení odebereme)
+  const posts = (value.posts || []).filter(p => !isTemplateDemo(p)).map(p => (p.demo ? (({ demo, ...rest }) => rest)(p) : p));
   const setPosts = p => onChange({ ...value, posts: p });
   const tags = (value.filters || []).filter(t => t !== 'Vše');
 
@@ -248,7 +248,6 @@ function BlogEditor({ value, onChange }) {
             <span className="adm-trow__badges">
               {p.featured && <em className="adm-badge adm-badge--gold">Hlavní</em>}
               {p.draft && <em className="adm-badge">Koncept</em>}
-              {p.demo && <em className="adm-badge">Ukázka</em>}
             </span>
             <span className="adm-tools">
               <button type="button" onClick={() => setEdit(i)} title="Upravit">✎</button>

@@ -39,7 +39,7 @@ function Article({ id }) {
   );
 }
 
-const PostMeta = ({ p }) => <div className="meta"><span className="tag">{p.tag}</span><span className="meta__sep" /><em>{p.demo ? 'Ukázkový článek' : (p.author || 'Sonia Edde Arael')}</em></div>;
+const PostMeta = ({ p }) => <div className="meta"><span className="tag">{p.tag}</span><span className="meta__sep" /><em>{p.author || 'Sonia Edde Arael'}</em></div>;
 
 export default function Blog({ sub }) {
   const [f, setF] = useState('Vše');

@@ -48,7 +48,36 @@ export function applyContent(data, notify = true) {
   for (const k of Object.keys(C.links)) C.links[k] = safeUrl(C.links[k]);
   C.sonia.videos?.forEach(v => { v.href = safeUrl(v.href); });
   C.community.channels?.forEach(ch => { ch.href = safeUrl(C.links[ch.id] || ch.href); });
+  C.blog.posts?.forEach(tidyPost);
   if (notify) bump();
+}
+
+// Článek vložený v administraci jako jeden blok textu s nadpisy ve stylu „# Nadpis“ / „## Mezititulek“
+// rozdělíme na odstavce a mezititulky. Hlavní nadpis „# …“ se použije jako název ukázkového článku.
+const TEMPLATE_TITLES = ['Ráno, které začíná u tebe', 'Prostor pro společné zastavení', 'Chvíle ticha uprostřed běžného dne'];
+function tidyPost(post) {
+  if (!Array.isArray(post.body) || !post.body.some(b => typeof b.p === 'string' && /(^|\n)\s*(#{1,3}\s|>\s)|\n\s*\n/.test(b.p))) return;
+  const out = [];
+  let title = null;
+  for (const b of post.body) {
+    if (typeof b.p !== 'string') { out.push(b); continue; }
+    for (const chunk of b.p.split(/\n\s*\n/)) {
+      const t = chunk.trim();
+      if (!t) continue;
+      const h1 = t.match(/^#\s+(.+)$/s), h = t.match(/^#{2,3}\s+(.+)$/s), q = t.match(/^>\s?(.+)$/s);
+      if (h1) { if (!title && !out.length) title = h1[1].trim(); else out.push({ h: h1[1].trim() }); }
+      else if (h) out.push({ h: h[1].trim() });
+      else if (q) out.push({ q: q[1].trim() });
+      else out.push({ p: t.replace(/\s*\n\s*/g, ' ') });
+    }
+  }
+  post.body = out;
+  if (title && (TEMPLATE_TITLES.includes(post.title) || !post.title)) {
+    post.title = title;
+    const plain = title.replace(/[^\p{L}\p{N}\s]/gu, '').trim();
+    if (post.text && post.text.trim().startsWith(plain)) post.text = post.text.trim().slice(plain.length).trim();
+  }
+  delete post.demo;
 }
 
 const readJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -83,7 +112,9 @@ export function bootContent() {
 // Pomocníci pro blog
 export const slugify = t => String(t || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const postSlug = p => p.slug || slugify(p.title);
-export const visiblePosts = () => (C.blog.posts || []).filter(p => !p.draft && !p.demo).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+// Skryté jsou jen původní ukázky ze šablony (bez úprav). Ukázka, kterou někdo v administraci přepsal, je skutečný článek.
+export const isTemplateDemo = p => !!p?.demo && TEMPLATE_TITLES.includes(p.title) && !p.body?.length;
+export const visiblePosts = () => (C.blog.posts || []).filter(p => !p.draft && !isTemplateDemo(p)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 export const featuredPost = () => { const v = visiblePosts(); return v.find(p => p.featured) || v[0]; };
 
 // Odeslání formuláře do databáze (objednávka, zpráva, odběr). Bez databáze nic nedělá – formuláře jdou e-mailem.
