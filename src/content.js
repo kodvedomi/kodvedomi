@@ -401,7 +401,7 @@ export const shop = {
       title: 'E-knihy',
       intro: 'Poznání Kódu Vědomí ke čtení, kdykoli a kdekoli. E-knihu si stáhneš hned po zaplacení – na webu se ti objeví tlačítko ke stažení. Odkaz platí 7 dní, ulož si proto soubor do počítače nebo telefonu.',
       products: [
-        { name: 'Atlas kyvadla', meta: 'E-kniha v PDF ke stažení', text: 'Kompletní praktický průvodce pro všechny, kteří chtějí naplno využít sílu kyvadla v každodenním životě: základy práce s kyvadlem, radionické tabulky a praktické pomůcky, harmonizace, očista a ochrana, vztahy, zdraví, energie a prostředí, tipy, postupy a pokročilé techniky. 32 stran v PDF.', img: 'prod-atlas-ebook', price: 500, digital: true, file: 'atlas-kyvadla.pdf' }
+        { name: 'Atlas kyvadla', meta: 'E-kniha v PDF ke stažení', text: 'Kompletní praktický průvodce pro všechny, kteří chtějí naplno využít sílu kyvadla v každodenním životě: základy práce s kyvadlem, radionické tabulky a praktické pomůcky, harmonizace, očista a ochrana, vztahy, zdraví, energie a prostředí, tipy, postupy a pokročilé techniky. 32 stran v PDF.', img: 'prod-atlas-ebook', price: 500, digital: true, file: 'KOD_VEDOMI_Atlas_kyvadla_Sonia_Edde_Arael.pdf' }
       ],
       groups: []
     }

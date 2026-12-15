@@ -55,13 +55,6 @@ export async function signedDownload(file: string, seconds = 60 * 60 * 24 * 7) {
     console.error(`signedDownload ${file} (${k.slice(0, 8)}…) ${r.status}: ${t.slice(0, 300)}`);
     try { const e = JSON.parse(t); lastStorageError.v = `${r.status} ${e.error || ''} ${e.message || ''}`.trim(); } catch { lastStorageError.v = String(r.status); }
   }
-  // Pro diagnostiku: jaké soubory v úložišti downloads jsou
-  try {
-    const k = keys[0];
-    const r = await fetch(`${SB_URL}/storage/v1/object/list/downloads`, { method: 'POST', headers: { apikey: k, Authorization: `Bearer ${k}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: '', limit: 50 }) });
-    const list = await r.json();
-    if (Array.isArray(list)) lastStorageError.v += ` | v úložišti: ${list.map((x: any) => x.name + (x.id ? '' : '/')).join(', ') || '(prázdné)'}`;
-  } catch { /* nic */ }
   return null;
 }
 
