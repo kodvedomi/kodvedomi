@@ -1,6 +1,6 @@
 // Stránka „Děkujeme“ se ptá, jestli je platba hotová, a dostane shrnutí a odkazy ke stažení e-knih.
 // Odpovídá jen tomu, kdo zná ID platební relace (to zná jen zákazník z návratové adresy).
-import { cors, json, db, stripe, loadCatalog, itemKey, signedDownload } from '../_shared/common.ts';
+import { cors, json, db, stripe, loadCatalog, itemKey, signedDownload, lastStorageError } from '../_shared/common.ts';
 
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
@@ -33,7 +33,8 @@ Deno.serve(async req => {
     return json(req, {
       paid,
       order: { id: order.id.slice(0, 8), name: order.name, email: order.email, items: order.items, shipping: order.shipping, total: order.total, status: order.status, voucher: !!order.voucher, giftFor: order.gift_for || '' },
-      downloads
+      downloads,
+      ...(lastStorageError.v && !downloads.length ? { downloadError: lastStorageError.v } : {})
     });
   } catch (e) {
     console.error(e);

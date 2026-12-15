@@ -37,6 +37,7 @@ export async function db(path: string, init: RequestInit = {}) {
   if (!r.ok) throw new Error(`db ${r.status}: ${t}`);
   return t ? JSON.parse(t) : null;
 }
+export const lastStorageError = { v: '' };
 export async function signedDownload(file: string, seconds = 60 * 60 * 24 * 7) {
   // Úložiště zkusíme nejdřív se servisním klíčem ve formátu JWT (legacy), pak s novým tajným klíčem.
   const keys = [Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), serviceKey()].filter((k, i, a): k is string => !!k && a.indexOf(k) === i);
@@ -52,6 +53,7 @@ export async function signedDownload(file: string, seconds = 60 * 60 * 24 * 7) {
       if (u) return u.startsWith('http') ? u : `${SB_URL}/storage/v1${u}`;
     }
     console.error(`signedDownload ${file} (${k.slice(0, 8)}…) ${r.status}: ${t.slice(0, 300)}`);
+    try { const e = JSON.parse(t); lastStorageError.v = `${r.status} ${e.error || ''} ${e.message || ''}`.trim(); } catch { lastStorageError.v = String(r.status); }
   }
   return null;
 }
