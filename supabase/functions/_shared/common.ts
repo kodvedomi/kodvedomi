@@ -38,14 +38,22 @@ export async function db(path: string, init: RequestInit = {}) {
   return t ? JSON.parse(t) : null;
 }
 export async function signedDownload(file: string, seconds = 60 * 60 * 24 * 7) {
-  const k = serviceKey();
-  const r = await fetch(`${SB_URL}/storage/v1/object/sign/downloads/${encodeURIComponent(file)}`, {
-    method: 'POST', headers: { apikey: k, Authorization: `Bearer ${k}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ expiresIn: seconds })
-  });
-  if (!r.ok) return null;
-  const j = await r.json();
-  return j.signedURL ? `${SB_URL}/storage/v1${j.signedURL}` : null;
+  // Úložiště zkusíme nejdřív se servisním klíčem ve formátu JWT (legacy), pak s novým tajným klíčem.
+  const keys = [Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), serviceKey()].filter((k, i, a): k is string => !!k && a.indexOf(k) === i);
+  for (const k of keys) {
+    const r = await fetch(`${SB_URL}/storage/v1/object/sign/downloads/${encodeURIComponent(file)}`, {
+      method: 'POST', headers: { apikey: k, Authorization: `Bearer ${k}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: seconds })
+    });
+    const t = await r.text();
+    if (r.ok) {
+      const j = JSON.parse(t);
+      const u = j.signedURL || j.signedUrl;
+      if (u) return u.startsWith('http') ? u : `${SB_URL}/storage/v1${u}`;
+    }
+    console.error(`signedDownload ${file} (${k.slice(0, 8)}…) ${r.status}: ${t.slice(0, 300)}`);
+  }
+  return null;
 }
 
 // ---------- Ceník: výchozí z kódu + přepisy z administrace ----------
