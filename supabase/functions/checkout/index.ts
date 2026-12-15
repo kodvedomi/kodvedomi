@@ -24,6 +24,8 @@ Deno.serve(async req => {
       if (!(qty >= 1 && qty <= 20)) return json(req, { error: 'Neplatné množství.' }, 400);
       lines.push({ ...it, qty });
     }
+    const hasDigital = lines.some(l => l.digital);
+    if (hasDigital && !c.digital) return json(req, { error: 'U e-knihy je potřeba potvrdit souhlas se zpřístupněním ke stažení hned po zaplacení.' }, 400);
     const needPost = lines.some(l => l.physical);
     const options = cat.shipping.filter(s => !(needPost && s.digital));
     const ship = options.find(s => s.id === b.ship) || options[0];
@@ -60,8 +62,8 @@ Deno.serve(async req => {
       line_items: li,
       customer_email: email,
       client_reference_id: order.id,
-      metadata: { order_id: order.id },
-      payment_intent_data: { metadata: { order_id: order.id }, description: `Objednávka Kód Vědomí ${order.id.slice(0, 8)}` },
+      metadata: { order_id: order.id, ...(hasDigital ? { souhlas_digitalni_obsah: `ano ${new Date().toISOString()}` } : {}) },
+      payment_intent_data: { metadata: { order_id: order.id, ...(hasDigital ? { souhlas_digitalni_obsah: 'ano' } : {}) }, description: `Objednávka Kód Vědomí ${order.id.slice(0, 8)}` },
       success_url: `${site}/?platba={CHECKOUT_SESSION_ID}#dekujeme`,
       cancel_url: `${site}/#kosik`
     });

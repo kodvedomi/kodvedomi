@@ -14,13 +14,14 @@ const czk = n => new Intl.NumberFormat('cs-CZ').format(n) + ' Kč';
 
 export default function Cart() {
   const items = useCart();
-  const [f, setF] = useState({ name: '', phone: '', email: '', street: '', city: '', zip: '', ship: 'email', ico: '', company: '', voucher: false, giftFor: '', wrap: false, terms: false, gdpr: false, news: false });
+  const [f, setF] = useState({ name: '', phone: '', email: '', street: '', city: '', zip: '', ship: 'email', ico: '', company: '', voucher: false, giftFor: '', wrap: false, terms: false, gdpr: false, news: false, digital: false });
   const guard = useMemo(botGuard, []);
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
   const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   const needPost = items.some(x => x.physical);
+  const hasDigital = items.some(x => x.digital);
   const options = checkout.shipping.filter(s => !(needPost && s.digital));
   const ship = options.find(s => s.id === f.ship) || options[0];
   const physical = !ship.digital;
@@ -35,6 +36,7 @@ export default function Cart() {
     if (!f.name.trim() || !/^\S+@\S+\.\S+$/.test(f.email) || !f.phone.trim()) return setErr('Vyplň prosím jméno a příjmení, telefon a e-mail.');
     if ((physical || f.wrap) && (!f.street.trim() || !f.city.trim() || !f.zip.trim())) return setErr('Pro doručení poštou vyplň prosím adresu.');
     if (!f.terms || !f.gdpr) return setErr('Pro odeslání objednávky je potřeba souhlas s obchodními podmínkami a zpracováním osobních údajů.');
+    if (cardOn() && hasDigital && !f.digital) return setErr('U e-knihy je potřeba potvrdit souhlas se zpřístupněním ke stažení hned po zaplacení.');
     setErr('');
     if (cardOn()) {
       setBusy(true);
@@ -123,6 +125,7 @@ export default function Cart() {
             <h2 className="gold-caps">Souhlasy</h2>
             <label className="check"><input id="c-terms" type="checkbox" checked={f.terms} onChange={set('terms')} /><span>Souhlasím s <a href="#podminky">obchodními podmínkami</a> *</span></label>
             <label className="check"><input id="c-gdpr" type="checkbox" checked={f.gdpr} onChange={set('gdpr')} /><span>Souhlasím se <a href="#gdpr">zpracováním osobních údajů (GDPR)</a> *</span></label>
+            {cardOn() && hasDigital && <label className="check"><input id="c-digital" type="checkbox" checked={f.digital} onChange={set('digital')} /><span>Souhlasím, aby mi e-kniha byla zpřístupněna ke stažení hned po zaplacení, a beru na vědomí, že tím ztrácím právo odstoupit od smlouvy do 14 dnů. *</span></label>}
             <label className="check"><input id="c-news" type="checkbox" checked={f.news} onChange={set('news')} /><span>Chci dostávat newsletter Kódu Vědomí</span></label>
             {err && <p className="lc__err" role="alert">{err}</p>}
             <button className="pill-btn pill-btn--caps" type="submit" disabled={busy}>{busy ? (cardOn() ? 'Přesměrovávám na platbu…' : 'Odesílám…') : (cardOn() ? `Zaplatit ${czk(total)}` : 'Odeslat objednávku')}</button>
