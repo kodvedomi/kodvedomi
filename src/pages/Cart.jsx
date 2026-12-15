@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { botGuard } from '../lib/safe.js';
 import { submit as saveRow } from '../lib/store.js';
 import { deliver } from '../lib/notify.js';
-import { brand, checkout } from '../content.js';
+import { brand, checkout, shop } from '../content.js';
 import { PageTitle, Trap } from '../components/Ornaments.jsx';
 import { Line } from '../components/Icons.jsx';
 import { cart, useCart } from '../lib/cart.js';
@@ -21,7 +21,9 @@ export default function Cart() {
   const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   const needPost = items.some(x => x.physical);
-  const hasDigital = items.some(x => x.digital);
+  // e-knihy poznáme i u položek, které se do košíku přidaly dřív (podle aktuálního ceníku)
+  const digitalNames = new Set(Object.values(shop.detail || {}).flatMap(d => (d.products || []).filter(p => p.digital).map(p => p.name)));
+  const hasDigital = items.some(x => x.digital || digitalNames.has(x.name));
   const options = checkout.shipping.filter(s => !(needPost && s.digital));
   const ship = options.find(s => s.id === f.ship) || options[0];
   const physical = !ship.digital;

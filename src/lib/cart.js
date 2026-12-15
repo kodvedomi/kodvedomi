@@ -10,7 +10,7 @@ export const cart = {
   add(it) {
     const id = it.name + '|' + (it.meta || '');
     const ex = items.find(x => x.id === id);
-    items = ex ? items.map(x => (x.id === id ? { ...x, qty: x.qty + 1 } : x)) : [...items, { id, name: it.name, meta: it.meta, price: it.price, physical: !!it.physical, qty: 1 }];
+    items = ex ? items.map(x => (x.id === id ? { ...x, qty: x.qty + 1 } : x)) : [...items, { id, name: it.name, meta: it.meta, price: it.price, physical: !!it.physical, digital: !!it.digital, qty: 1 }];
     emit();
   },
   setQty(id, q) { items = q <= 0 ? items.filter(x => x.id !== id) : items.map(x => (x.id === id ? { ...x, qty: q } : x)); emit(); },
