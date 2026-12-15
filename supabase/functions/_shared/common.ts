@@ -67,6 +67,9 @@ export async function loadCatalog() {
   const shop = mergeDeep((defaults as any).shop, by.shop);
   const checkout = mergeDeep((defaults as any).checkout, by.checkout);
   const items = new Map<string, CatalogItem>();
+  // Soubor ke stažení: když ho produkt uložený v administraci nemá, vezme se z výchozího ceníku podle názvu.
+  const defaultFiles = new Map<string, string>();
+  for (const d of Object.values<any>((defaults as any).shop.detail || {})) for (const p of d.products || []) if (p.file) defaultFiles.set(p.name, p.file);
   const ok = (x: any) => !x?.soon && typeof x?.price === 'number' && x.price > 0;
   for (const d of Object.values<any>(shop.detail || {})) {
     for (const g of d.groups || []) for (const it of g.items || []) {
@@ -75,7 +78,7 @@ export async function loadCatalog() {
     for (const p of d.products || []) {
       if (!ok(p)) continue;
       const metas = p.variants?.length ? p.variants.map((v: string) => [p.meta, v].filter(Boolean).join(' · ')) : [p.meta || ''];
-      for (const meta of metas) items.set(itemKey(p.name, meta), { name: p.name, meta, price: p.price, physical: !!p.physical, digital: !!p.digital, file: p.file || undefined });
+      for (const meta of metas) items.set(itemKey(p.name, meta), { name: p.name, meta, price: p.price, physical: !!p.physical, digital: !!p.digital, file: p.file || (p.digital ? defaultFiles.get(p.name) : undefined) || undefined });
     }
   }
   return { items, shipping: checkout.shipping as { id: string; label: string; price: number; digital?: boolean }[], giftWrap: checkout.giftWrap as { label: string; price: number } };
