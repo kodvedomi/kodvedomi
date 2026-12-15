@@ -49,7 +49,25 @@ export function applyContent(data, notify = true) {
   C.sonia.videos?.forEach(v => { v.href = safeUrl(v.href); });
   C.community.channels?.forEach(ch => { ch.href = safeUrl(C.links[ch.id] || ch.href); });
   C.blog.posts?.forEach(tidyPost);
+  upgradeShop();
   if (notify) bump();
+}
+
+// Uložená verze e-shopu z administrace může mít u e-knihy ještě starou obálku a popis (15. 12. 2026 přišla nová).
+// Starý obrázek a starý text nahradíme novými z výchozího obsahu; vlastní úpravy z administrace zůstanou.
+const OLD_EBOOK = { img: 'prod-atlas-kyvadlo', text: 'Kompletní průvodce prací s kyvadlem: základy a principy, testovací tabulky a šablony, diagnostika a harmonizace, ochrana a očista, rituály a pokročilé techniky.' };
+function upgradeShop() {
+  const defs = DEFAULTS.shop?.detail?.ebooky?.products || [];
+  for (const p of C.shop.detail?.ebooky?.products || []) {
+    const d = defs.find(x => x.name === p.name);
+    if (!d) continue;
+    if (p.img === OLD_EBOOK.img) p.img = d.img;
+    if (p.text === OLD_EBOOK.text) p.text = d.text;
+    if (p.digital && !p.file && d.file) p.file = d.file;
+  }
+  const tile = (C.shop.categories || []).find(c => c.id === 'ebooky');
+  const dTile = (DEFAULTS.shop?.categories || []).find(c => c.id === 'ebooky');
+  if (tile && dTile && tile.img === OLD_EBOOK.img) tile.img = dTile.img;
 }
 
 // Článek vložený v administraci jako jeden blok textu s nadpisy ve stylu „# Nadpis“ / „## Mezititulek“
