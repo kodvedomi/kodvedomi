@@ -97,7 +97,7 @@ export default function Cart() {
             </div>
 
             <h2 className="gold-caps">Doprava</h2>
-            {needPost && <p className="ship__hint">V košíku máš fyzický produkt, proto vyber doručení. Služby a e-knihy ti pošleme e-mailem.</p>}
+            {needPost && <p className="ship__hint">V košíku máš fyzický produkt, proto vyber doručení. Služby ti pošleme e-mailem, e-knihy si stáhneš hned po zaplacení.</p>}
             <div className="ship">
               {options.map(s => (
                 <label key={s.id} className={`ship__opt${ship.id === s.id ? ' is-on' : ''}`}>

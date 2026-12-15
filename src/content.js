@@ -412,7 +412,7 @@ export const shop = {
 // Zásilkovna 89 Kč potvrdila Sonia. Balíkovna a dárkové balení jsou zatím ZÁSTUPNÉ ceny.
 export const checkout = {
   shipping: [
-    { id: 'email', label: 'Elektronicky e-mailem', note: 'služby, rozbory, programy, e-knihy', price: 0, digital: true },
+    { id: 'email', label: 'Elektronicky', note: 'služby, rozbory a programy e-mailem, e-knihy ke stažení hned po zaplacení', price: 0, digital: true },
     { id: 'zasilkovna', label: 'Zásilkovna', note: 'výdejní místo nebo Z-BOX', price: 89 },
     { id: 'balikovna', label: 'Balíkovna', note: 'výdejní místo České pošty', price: 79 }
   ],

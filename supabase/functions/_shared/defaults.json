@@ -252,8 +252,8 @@
   "shipping": [
    {
     "id": "email",
-    "label": "Elektronicky e-mailem",
-    "note": "služby, rozbory, programy, e-knihy",
+    "label": "Elektronicky",
+    "note": "služby, rozbory a programy e-mailem, e-knihy ke stažení hned po zaplacení",
     "price": 0,
     "digital": true
    },

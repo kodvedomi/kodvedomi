@@ -31,7 +31,7 @@ export default function Thanks() {
           let sent = false; try { sent = !!localStorage.getItem(flag); localStorage.setItem(flag, '1'); } catch {}
           if (!sent && j.order) {
             const lines = (j.order.items || []).map(x => `- ${x.name}${x.meta ? ' (' + x.meta + ')' : ''} × ${x.qty}`).join('\n');
-            deliver(`Web: ZAPLACENÁ objednávka – ${j.order.name} – ${czk(j.order.total)}`, `ZAPLACENO KARTOU (Stripe)\nObjednávka ${j.order.id}\n\n${lines}\n\nDoprava: ${j.order.shipping}\nCELKEM: ${czk(j.order.total)}\n\nZákazník: ${j.order.name}, ${j.order.email}\nVšechny údaje najdeš v administraci → Objednávky.`, { name: j.order.name, email: j.order.email }).catch(() => {});
+            deliver(`Web: ZAPLACENÁ objednávka – ${j.order.name} – ${czk(j.order.total)}`, `ZAPLACENO KARTOU (Stripe)\nObjednávka ${j.order.id}\n\n${lines}${j.order.voucher ? `\n\nDÁRKOVÝ CERTIFIKÁT (voucher)${j.order.giftFor ? ' pro: ' + j.order.giftFor : ''} – připravit a poslat zákazníkovi e-mailem.` : ''}\n\nDoprava: ${j.order.shipping}\nCELKEM: ${czk(j.order.total)}\n\nZákazník: ${j.order.name}, ${j.order.email}\nVšechny údaje najdeš v administraci → Objednávky.`, { name: j.order.name, email: j.order.email }).catch(() => {});
           }
         }
       } catch {
@@ -69,6 +69,7 @@ export default function Thanks() {
                 {st.downloads.map(d => <a key={d.url} className="pill-btn pill-btn--caps" href={d.url} target="_blank" rel="noopener noreferrer">Stáhnout {d.name}</a>)}
               </div>
             )}
+            {st.order?.voucher && <p>Objednávku máš jako <b>dárkový certifikát</b>. Certifikát ti pošleme e-mailem{st.downloads?.length ? ', e-knihu si můžeš stáhnout už teď a obdarovanému ji předat' : ''}.</p>}
             <p>Sonia se ti brzy ozve s dalšími kroky.</p>
           </>
         )}

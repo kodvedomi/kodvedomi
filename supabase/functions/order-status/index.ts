@@ -10,7 +10,7 @@ Deno.serve(async req => {
     const s = await stripe(`checkout/sessions/${session}`);
     const paid = s.payment_status === 'paid';
     const orderId = s.metadata?.order_id;
-    const [order] = orderId ? await db(`orders?id=eq.${orderId}&select=id,name,email,items,shipping,total,status`) : [];
+    const [order] = orderId ? await db(`orders?id=eq.${orderId}&select=id,name,email,items,shipping,total,status,voucher,gift_for`) : [];
     if (!order) return json(req, { paid, order: null });
 
     // Webhook mohl ještě nedorazit – stav potvrdíme i odsud.
@@ -32,7 +32,7 @@ Deno.serve(async req => {
     }
     return json(req, {
       paid,
-      order: { id: order.id.slice(0, 8), name: order.name, email: order.email, items: order.items, shipping: order.shipping, total: order.total, status: order.status },
+      order: { id: order.id.slice(0, 8), name: order.name, email: order.email, items: order.items, shipping: order.shipping, total: order.total, status: order.status, voucher: !!order.voucher, giftFor: order.gift_for || '' },
       downloads
     });
   } catch (e) {
