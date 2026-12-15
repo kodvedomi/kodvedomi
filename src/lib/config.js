@@ -12,5 +12,5 @@ export const FORMS_KEY = '3c73dc95-79c4-4087-a077-cda7e695ae66';
 // Platba kartou přes Stripe (serverové funkce v supabase/functions).
 // false = objednávky chodí jen e-mailem. Pro vyzkoušení stačí otevřít web s ?platby-test
 // (zapne platby jen v tomto prohlížeči, ostatní návštěvníci nic nepoznají).
-export const CARD_PAYMENTS = false;
+export const CARD_PAYMENTS = true;
 export const FUNCTIONS = `${SUPABASE.url}/functions/v1`;
