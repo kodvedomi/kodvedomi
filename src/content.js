@@ -333,9 +333,15 @@ export const shop = {
     { id: 'rozbory', img: 'shop-numero', title: 'Numero rozbory', text: 'Numerologický a karmologický rozbor – tvůj osobní kód i životní vzorce.', cta: 'Vybrat rozbor' },
     { id: 'programy', img: 'shop-programy', title: 'Online programy', text: 'Tvá cesta do hloubky, vlastním tempem.', cta: 'Prohlédnout programy' },
     { id: 'audio', img: 'shop-audio', title: 'Audionahrávky', text: 'Vedené meditace, afirmace a podprahové nahrávky.', cta: 'Prohlédnout nahrávky', soon: true },
-    { id: 'ebooky', img: 'prod-atlas-ebook', title: 'E-knihy', text: 'Atlas kyvadla v PDF ke stažení a další poznání Kódu Vědomí.', cta: 'Prohlédnout e-knihy' }
+    { id: 'ebooky', img: 'prod-atlas-ebook', title: 'E-knihy', text: 'Atlas kyvadla v PDF ke stažení a další poznání Kódu Vědomí.', cta: 'Prohlédnout e-knihy' },
+    { id: 'poukazy', img: 'shop-poukazy', title: 'Dárkové poukazy', text: 'Daruj koučink, rozbor, program nebo produkt. Poukaz se jménem a věnováním si stáhneš hned po zaplacení.', cta: 'Vybrat dárkový poukaz' }
   ],
   detail: {
+    poukazy: {
+      title: 'Dárkové poukazy',
+      intro: 'Udělej radost blízkému člověku. Vyber jednu nebo víc služeb či produktů, v košíku doplň jméno obdarovaného a věnování. Hned po zaplacení si stáhneš krásný poukaz v PDF, připravený k vytištění nebo poslání. Ceny na poukazu nejsou a platí 12 měsíců.',
+      groups: []
+    },
     koucink: {
       title: 'Koučink – prostor pro tvou změnu',
       intro: 'První krok můžeš udělat nezávazně. Úvodní setkání v délce 40 minut je zdarma. Seznámíme se, probereme, co právě řešíš, a získáš ukázku mé práce. Společně zjistíme, zda ti můj přístup vyhovuje.',

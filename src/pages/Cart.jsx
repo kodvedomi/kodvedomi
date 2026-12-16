@@ -11,19 +11,25 @@ import { CARD_PAYMENTS, FUNCTIONS, SUPABASE } from '../lib/config.js';
 const cardOn = () => { if (CARD_PAYMENTS) return true; try { return localStorage.getItem('kv-pay-test') === '1'; } catch { return false; } };
 
 const czk = n => new Intl.NumberFormat('cs-CZ').format(n) + ' Kč';
+const GIFT_IDEAS = [
+  'Přeji ti krásné chvíle na cestě k sobě a hodně světla na každý další krok.',
+  'Ať ti tento dárek přinese klid, radost a nové poznání.',
+  'Z celého srdce ti přeji, ať tě vědomí vede tam, kde je tvé srdce doma.'
+];
 
 export default function Cart() {
   const items = useCart();
-  const [f, setF] = useState({ name: '', phone: '', email: '', street: '', city: '', zip: '', ship: 'email', ico: '', company: '', voucher: false, giftFor: '', wrap: false, terms: false, gdpr: false, news: false, digital: false });
+  const [f, setF] = useState({ name: '', phone: '', email: '', street: '', city: '', zip: '', ship: 'email', ico: '', company: '', giftFor: '', giftText: '', wrap: false, terms: false, gdpr: false, news: false, digital: false });
   const guard = useMemo(botGuard, []);
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
   const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
-  const needPost = items.some(x => x.physical);
+  const needPost = items.some(x => x.physical && !x.voucher);
+  const hasVoucher = items.some(x => x.voucher);
   // e-knihy poznáme i u položek, které se do košíku přidaly dřív (podle aktuálního ceníku)
   const digitalNames = new Set(Object.values(shop.detail || {}).flatMap(d => (d.products || []).filter(p => p.digital).map(p => p.name)));
-  const hasDigital = items.some(x => x.digital || digitalNames.has(x.name));
+  const hasDigital = items.some(x => !x.voucher && (x.digital || digitalNames.has(x.name)));
   const options = checkout.shipping.filter(s => !(needPost && s.digital));
   const ship = options.find(s => s.id === f.ship) || options[0];
   const physical = !ship.digital;
@@ -38,6 +44,7 @@ export default function Cart() {
     if (!f.name.trim() || !/^\S+@\S+\.\S+$/.test(f.email) || !f.phone.trim()) return setErr('Vyplň prosím jméno a příjmení, telefon a e-mail.');
     if ((physical || f.wrap) && (!f.street.trim() || !f.city.trim() || !f.zip.trim())) return setErr('Pro doručení poštou vyplň prosím adresu.');
     if (!f.terms || !f.gdpr) return setErr('Pro odeslání objednávky je potřeba souhlas s obchodními podmínkami a zpracováním osobních údajů.');
+    if (hasVoucher && !f.giftFor.trim()) return setErr('Napiš prosím, pro koho je dárkový poukaz.');
     if (cardOn() && hasDigital && !f.digital) return setErr('U e-knihy je potřeba potvrdit souhlas se zpřístupněním ke stažení hned po zaplacení.');
     setErr('');
     if (cardOn()) {
@@ -46,7 +53,7 @@ export default function Cart() {
         const r = await fetch(`${FUNCTIONS}/checkout`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', apikey: SUPABASE.key },
-          body: JSON.stringify({ items: items.map(x => ({ name: x.name, meta: x.meta || '', qty: x.qty })), ship: ship.id, wrap: f.wrap, customer: f })
+          body: JSON.stringify({ items: items.map(x => ({ name: x.name, meta: x.meta || '', qty: x.qty, voucher: !!x.voucher })), ship: ship.id, wrap: f.wrap, customer: f })
         });
         const j = await r.json().catch(() => ({}));
         if (r.ok && j.url) { window.location.href = j.url; return; }
@@ -57,9 +64,9 @@ export default function Cart() {
       setBusy(false);
       return;
     }
-    const lines = items.map(x => `- ${x.name}${x.meta ? ' (' + x.meta + ')' : ''} × ${x.qty} = ${czk(x.price * x.qty)}`).join('\n');
-    const body = `OBJEDNÁVKA Z WEBU KÓD VĚDOMÍ\n\n${lines}\n\nDoprava: ${ship.label} (${czk(ship.price)})${f.wrap ? `\nDárkové balení s poštou: ${czk(checkout.giftWrap.price)}` : ''}${f.voucher ? `\nJako dárkový certifikát (voucher)${f.giftFor ? ' pro: ' + f.giftFor : ''}` : ''}\nCELKEM: ${czk(total)}\n\nJméno a příjmení: ${f.name}\nTelefon: ${f.phone}\nE-mail: ${f.email}\nAdresa: ${[f.street, f.city, f.zip].filter(Boolean).join(', ') || '-'}\nFirma / IČO: ${[f.company, f.ico].filter(Boolean).join(', ') || '-'}\n\nSouhlas s obchodními podmínkami: ano\nSouhlas se zpracováním osobních údajů: ano\nOdběr novinek: ${f.news ? 'ano' : 'ne'}`;
-    saveRow('orders', { name: f.name, email: f.email, phone: f.phone, items, shipping: ship.label, shipping_price: ship.price, gift_wrap: f.wrap, voucher: f.voucher, gift_for: f.giftFor, address: [f.street, f.city, f.zip].filter(Boolean).join(', '), company: f.company, ico: f.ico, newsletter: f.news, total, status: 'nová' });
+    const lines = items.map(x => `- ${x.voucher ? 'DÁRKOVÝ POUKAZ: ' : ''}${x.name}${x.meta ? ' (' + x.meta + ')' : ''} × ${x.qty} = ${czk(x.price * x.qty)}`).join('\n');
+    const body = `OBJEDNÁVKA Z WEBU KÓD VĚDOMÍ\n\n${lines}\n\nDoprava: ${ship.label} (${czk(ship.price)})${f.wrap ? `\nDárkové balení s poštou: ${czk(checkout.giftWrap.price)}` : ''}${hasVoucher ? `\nDárkový poukaz pro: ${f.giftFor}${f.giftText ? '\nVěnování: ' + f.giftText : ''}` : ''}\nCELKEM: ${czk(total)}\n\nJméno a příjmení: ${f.name}\nTelefon: ${f.phone}\nE-mail: ${f.email}\nAdresa: ${[f.street, f.city, f.zip].filter(Boolean).join(', ') || '-'}\nFirma / IČO: ${[f.company, f.ico].filter(Boolean).join(', ') || '-'}\n\nSouhlas s obchodními podmínkami: ano\nSouhlas se zpracováním osobních údajů: ano\nOdběr novinek: ${f.news ? 'ano' : 'ne'}`;
+    saveRow('orders', { name: f.name, email: f.email, phone: f.phone, items, shipping: ship.label, shipping_price: ship.price, gift_wrap: f.wrap, voucher: hasVoucher, gift_for: f.giftFor, note: f.giftText ? 'Věnování: ' + f.giftText : null, address: [f.street, f.city, f.zip].filter(Boolean).join(', '), company: f.company, ico: f.ico, newsletter: f.news, total, status: 'nová' });
     setBusy(true);
     const res = await deliver(`Web: objednávka – ${f.name} – ${czk(total)}`, body, { name: f.name, email: f.email });
     setBusy(false);
@@ -119,9 +126,19 @@ export default function Cart() {
               <label><span>IČO (nepovinné)</span><input id="c-ico" inputMode="numeric" value={f.ico} onChange={set('ico')} /></label>
             </div>
 
+            {hasVoucher && (
+              <>
+                <h2 className="gold-caps">Dárkový poukaz</h2>
+                <p className="ship__hint">Poukaz ti hned po zaplacení vytvoříme jako krásné PDF ke stažení a vytištění. Ceny na něm nebudou, platí 12 měsíců.</p>
+                <label><span>Pro koho je poukaz * <small>(jméno tak, jak má být na poukazu)</small></span><input id="c-giftfor" maxLength={80} value={f.giftFor} onChange={set('giftFor')} placeholder="např. Petra Nováková" /></label>
+                <label><span>Věnování na poukaz (nepovinné)</span><textarea id="c-gifttext" rows={3} maxLength={300} value={f.giftText} onChange={set('giftText')} placeholder="Napiš pár slov pro obdarovaného, nebo vyber návrh níže." /></label>
+                <div className="variants gift-ideas" role="group" aria-label="Návrhy věnování">
+                  {GIFT_IDEAS.map(t => <button key={t} type="button" className={`chip${f.giftText === t ? ' is-on' : ''}`} onClick={() => setF({ ...f, giftText: t })}>{t}</button>)}
+                </div>
+                <p className="field__count">{f.giftText.length} / 300</p>
+              </>
+            )}
             <h2 className="gold-caps">Dárek</h2>
-            <label className="check"><input id="c-voucher" type="checkbox" checked={f.voucher} onChange={set('voucher')} /><span>Chci objednávku jako <b>dárkový certifikát (voucher)</b></span></label>
-            {f.voucher && <label><span>Pro koho je dárek (nepovinné)</span><input id="c-giftfor" value={f.giftFor} onChange={set('giftFor')} /></label>}
             <label className="check"><input id="c-wrap" type="checkbox" checked={f.wrap} onChange={set('wrap')} /><span><b>{checkout.giftWrap.label}</b> (+ {czk(checkout.giftWrap.price)})</span></label>
 
             <h2 className="gold-caps">Souhlasy</h2>
@@ -141,7 +158,7 @@ export default function Cart() {
             <ul className="sum">
               {items.map(x => (
                 <li key={x.id}>
-                  <div><b>{x.name}</b><em>{x.meta}</em></div>
+                  <div><b>{x.voucher && <span className="sum__gift">Dárkový poukaz: </span>}{x.name}</b><em>{x.meta}</em></div>
                   <div className="qty">
                     <button type="button" onClick={() => cart.setQty(x.id, x.qty - 1)} aria-label="Ubrat">−</button>
                     <span>{x.qty}</span>

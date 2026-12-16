@@ -30,8 +30,8 @@ export default function Thanks() {
           const flag = 'kv-paid-' + session;
           let sent = false; try { sent = !!localStorage.getItem(flag); localStorage.setItem(flag, '1'); } catch {}
           if (!sent && j.order) {
-            const lines = (j.order.items || []).map(x => `- ${x.name}${x.meta ? ' (' + x.meta + ')' : ''} × ${x.qty}`).join('\n');
-            deliver(`Web: ZAPLACENÁ objednávka – ${j.order.name} – ${czk(j.order.total)}`, `ZAPLACENO KARTOU (Stripe)\nObjednávka ${j.order.id}\n\n${lines}${j.order.voucher ? `\n\nDÁRKOVÝ CERTIFIKÁT (voucher)${j.order.giftFor ? ' pro: ' + j.order.giftFor : ''} – připravit a poslat zákazníkovi e-mailem.` : ''}\n\nDoprava: ${j.order.shipping}\nCELKEM: ${czk(j.order.total)}\n\nZákazník: ${j.order.name}, ${j.order.email}\nVšechny údaje najdeš v administraci → Objednávky.`, { name: j.order.name, email: j.order.email }).catch(() => {});
+            const lines = (j.order.items || []).map(x => `- ${x.voucher ? 'DÁRKOVÝ POUKAZ: ' : ''}${x.name}${x.meta ? ' (' + x.meta + ')' : ''} × ${x.qty}`).join('\n');
+            deliver(`Web: ZAPLACENÁ objednávka – ${j.order.name} – ${czk(j.order.total)}`, `ZAPLACENO KARTOU (Stripe)\nObjednávka ${j.order.id}\n\n${lines}${j.order.voucher ? `\n\nDÁRKOVÝ POUKAZ ${j.order.voucherCode} pro: ${j.order.giftFor}\nPDF poukazu se vytvořilo automaticky a zákazník si ho stáhl na webu. Při uplatnění se obdarovaný prokáže kódem ${j.order.voucherCode}.` : ''}\n\nDoprava: ${j.order.shipping}\nCELKEM: ${czk(j.order.total)}\n\nZákazník: ${j.order.name}, ${j.order.email}\nVšechny údaje najdeš v administraci → Objednávky.`, { name: j.order.name, email: j.order.email }).catch(() => {});
           }
         }
       } catch {
@@ -63,13 +63,19 @@ export default function Thanks() {
         {st.paid && (
           <>
             <p>Objednávka <b>{st.order?.id}</b> je zaplacená. Potvrzení platby ti posíláme na <b>{st.order?.email}</b>.</p>
-            {!!st.downloads?.length && (
+            {st.downloads?.some(d => d.voucher) && (
               <div className="downloads">
-                <p><b>Tvoje e-knihy ke stažení</b> (odkaz platí 7 dní, ulož si soubor do počítače nebo telefonu):</p>
-                {st.downloads.map(d => <a key={d.url} className="pill-btn pill-btn--caps" href={d.url} target="_blank" rel="noopener noreferrer">Stáhnout {d.name}</a>)}
+                <p><b>Dárkový poukaz pro {st.order?.giftFor}</b> je připravený (kód {st.order?.voucherCode}). Stáhni si ho, vytiskni nebo pošli obdarovanému. Odkaz platí 30 dní.</p>
+                {st.downloads.filter(d => d.voucher).map(d => <a key={d.url} className="pill-btn pill-btn--caps" href={d.url} target="_blank" rel="noopener noreferrer">Stáhnout dárkový poukaz</a>)}
               </div>
             )}
-            {st.order?.voucher && <p>Objednávku máš jako <b>dárkový certifikát</b>. Certifikát ti pošleme e-mailem{st.downloads?.length ? ', e-knihu si můžeš stáhnout už teď a obdarovanému ji předat' : ''}.</p>}
+            {st.order?.voucher && !st.downloads?.some(d => d.voucher) && <p>Dárkový poukaz se ještě připravuje. Obnov prosím za chvilku stránku, nebo nám napiš na <a href={`mailto:${brand.email}`}>{brand.email}</a> a pošleme ti ho.</p>}
+            {st.downloads?.some(d => !d.voucher) && (
+              <div className="downloads">
+                <p><b>Tvoje e-knihy ke stažení</b> (odkaz platí 7 dní, ulož si soubor do počítače nebo telefonu):</p>
+                {st.downloads.filter(d => !d.voucher).map(d => <a key={d.url} className="pill-btn pill-btn--caps" href={d.url} target="_blank" rel="noopener noreferrer">Stáhnout {d.name}</a>)}
+              </div>
+            )}
             <p>Sonia se ti brzy ozve s dalšími kroky.</p>
           </>
         )}

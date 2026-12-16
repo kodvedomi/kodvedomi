@@ -384,6 +384,9 @@ function Ops({ kind, user }) {
             {r.topic && <em className="adm-badge">{r.topic}</em>}
           </summary>
           <pre>{JSON.stringify(Object.fromEntries(Object.entries(r).filter(([k]) => !['id'].includes(k))), null, 2)}</pre>
+          {kind === 'orders' && r.voucher && (r.items || []).some(i => i.voucher) && (
+            <div className="adm-row"><button className="adm-btn adm-btn--ghost" onClick={async () => { try { window.open(await B.voucherLink(r.id), '_blank', 'noopener'); } catch (x) { setErr(x.message); } }}>Stáhnout dárkový poukaz (PDF)</button></div>
+          )}
           {kind === 'orders' && (
             <div className="adm-row">{STATUS.map(s => <button key={s} className={`adm-btn${r.status === s ? '' : ' adm-btn--ghost'}`} onClick={async () => { await B.updateRow('orders', r.id, { status: s }); load(); }}>{s}</button>)}</div>
           )}
@@ -476,7 +479,7 @@ export default function AdminApp() {
   else if (item.ops) body = <Ops kind={item.ops} user={user} />;
   else if (item.id === 'blog') body = <BlogEditor value={work.blog} onChange={v => set('blog', v)} />;
   else if (item.id === 'shop') body = <ShopEditor value={work.shop} onChange={v => set('shop', v)} />;
-  else if (item.id === 'checkout') body = <div className="adm-card"><Fields fields={S.checkoutFields} value={work.checkout} onChange={v => set('checkout', v)} /><p className="adm-note">Platební bránu a automatické faktury zapojíme, až Sonia dodá přístupy. Ceny jsou včetně DPH.</p></div>;
+  else if (item.id === 'checkout') body = <div className="adm-card"><Fields fields={S.checkoutFields} value={work.checkout} onChange={v => set('checkout', v)} /><p className="adm-note">Platby běží přes Stripe (karta, Apple Pay, Google Pay), fakturu Stripe posílá zákazníkovi e-mailem. Ceny jsou včetně DPH.</p></div>;
   else if (item.id === 'contact') body = (
     <div className="adm-stack">
       <section className="adm-card"><h3>Kontakt a firma</h3><Fields fields={S.brandFields} value={work.brand} onChange={v => set('brand', v)} /></section>

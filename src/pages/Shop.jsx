@@ -7,12 +7,55 @@ import Inquiry from '../components/Inquiry.jsx';
 
 const czk = n => new Intl.NumberFormat('cs-CZ').format(n) + ' Kč';
 
-function AddBtn({ it }) {
+function AddBtn({ it, label = 'Do košíku', small }) {
   const [done, setDone] = useState(false);
   return (
-    <button className="pill-btn" onClick={() => { cart.add(it); setDone(true); setTimeout(() => setDone(false), 1800); }}>
-      {done ? 'Přidáno do košíku ✓' : <>Do košíku <Line.cart /></>}
+    <button className={`pill-btn${small ? ' pill-btn--sm' : ''}`} onClick={() => { cart.add(it); setDone(true); setTimeout(() => setDone(false), 1800); }}>
+      {done ? 'Přidáno do košíku ✓' : <>{label} <Line.cart /></>}
     </button>
+  );
+}
+
+// Dárkové poukazy: výběr ze všech služeb a produktů s cenou. Na poukazu ceny nebudou.
+function Vouchers({ id }) {
+  const d = shop.detail[id];
+  const cat = shop.categories.find(c => c.id === id) || {};
+  const sections = shop.categories.filter(c => c.id !== id && shop.detail[c.id]).map(c => {
+    const det = shop.detail[c.id];
+    const rows = [
+      ...(det.groups || []).flatMap(g => g.items || []).filter(it => it.price && !it.soon).map(it => ({ name: it.name, meta: it.meta || '', price: it.price })),
+      ...(det.products || []).filter(p => p.price && !p.soon).map(p => ({ name: p.name, meta: p.meta || '', price: p.price, physical: !!p.physical, digital: !!p.digital, note: p.variants ? 'Variantu si vybere obdarovaný.' : '' }))
+    ];
+    return { id: c.id, title: c.title, rows };
+  }).filter(x => x.rows.length);
+  return (
+    <section className="wrap shopdetail">
+      <a href="#eshop" className="back"><Line.chevL /> Zpět do e-shopu</a>
+      <div className="shopdetail__head card reveal">
+        <div className="shopdetail__img"><img src={img(cat.img)} alt="" /></div>
+        <div className="shopdetail__copy">
+          <h1 className="gold-caps">{d.title}</h1>
+          <LotusRule />
+          <p>{d.intro}</p>
+          <a href="#kosik" className="pill-btn pill-btn--caps">Přejít do košíku</a>
+        </div>
+      </div>
+      {sections.map(sec => (
+        <div key={sec.id} className="offers-group">
+          <div className="stitle"><span /><h2 className="gold-caps">{sec.title}</h2><span /></div>
+          <div className="card vrows">
+            {sec.rows.map(r => (
+              <div key={r.name + r.meta} className="vrow">
+                <div className="vrow__txt"><b>{r.name}</b>{r.meta && <em>{r.meta}</em>}{r.note && <small>{r.note}</small>}</div>
+                <strong className="vrow__price">{czk(r.price)}</strong>
+                <AddBtn small label="Do poukazu" it={{ ...r, voucher: true }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p className="shopnote">Vybrat můžeš i víc položek, všechny budou na jednom poukazu. Jméno obdarovaného a věnování doplníš v košíku. Poukaz se vytvoří hned po zaplacení jako PDF ke stažení, platí 12 měsíců a ceny na něm nejsou.</p>
+    </section>
   );
 }
 
@@ -101,14 +144,15 @@ function Detail({ id }) {
       )}
       {!d.groups.length && !(d.products || []).some(p => p.price) && <p className="center soonbtn"><button type="button" className="pill-btn" onClick={() => setAsk({ subject: `Zájem: ${d.title}`, text: 'Dejte mi prosím vědět, až bude nabídka k dispozici.' })}>Chci vědět první <Line.arrow /></button></p>}
       {ask && <Inquiry ask={ask} onClose={() => setAsk(null)} />}
-      <p className="shopnote">Platbu kartou, Apple Pay a Google Pay s automatickou fakturou připravujeme. Zatím ti objednávku potvrdíme e-mailem.</p>
+      <p className="shopnote">Platba kartou, Apple Pay nebo Google Pay. Potvrzení a fakturu ti pošleme e-mailem.</p>
     </section>
   );
 }
 
 export default function Shop({ sub }) {
   if (sub === 'numero' || sub === 'karmo') sub = 'rozbory';
-  if (sub && shop.detail[sub]) return <Detail id={sub} />;
+  if (sub === 'poukazy' && shop.detail.poukazy) return <Vouchers key={sub} id={sub} />;
+  if (sub && shop.detail[sub]) return <Detail key={sub} id={sub} />;
   return (
     <section className="wrap">
       <PageTitle title="E-shop" subtitle={shop.subtitle} lead={shop.lead} />

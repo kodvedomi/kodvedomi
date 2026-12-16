@@ -841,3 +841,21 @@ button { font: inherit; }
 .inq__form .pill-btn { justify-self: start; }
 .pill-btn[disabled] { opacity: .6; cursor: wait; }
 @media (max-width: 560px) { .inq .row2 { grid-template-columns: 1fr; } }
+
+/* Dárkové poukazy */
+.vrows { padding: .4rem 1.4rem; }
+.vrow { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 1.2rem; padding: .9rem 0; border-bottom: 1px solid var(--gold-line); }
+.vrow:last-child { border-bottom: 0; }
+.vrow__txt b { display: block; font-family: var(--f-serif); font-size: 1.3rem; color: var(--plum); line-height: 1.2; }
+.vrow__txt em { display: block; font-size: .92rem; }
+.vrow__txt small { display: block; font-size: .82rem; opacity: .8; }
+.vrow__price { font-family: var(--f-serif); font-size: 1.25rem; color: #7a5226; white-space: nowrap; }
+@media (max-width: 640px) {
+  .vrow { grid-template-columns: 1fr auto; }
+  .vrow .pill-btn { grid-column: 1 / -1; justify-self: start; }
+}
+.gift-ideas { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .3rem; }
+.gift-ideas .chip { text-align: left; font-size: .9rem; padding: .35rem .9rem; }
+.field__count { text-align: right; font-size: .8rem; opacity: .7; margin: 0 0 .6rem; }
+.sum__gift { color: #7a5226; font-weight: 600; }
+.downloads { display: flex; flex-direction: column; align-items: center; gap: .6rem; margin: 1rem 0; }

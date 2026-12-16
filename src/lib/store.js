@@ -65,6 +65,9 @@ function upgradeShop() {
     if (p.text === OLD_EBOOK.text) p.text = d.text;
     if (p.digital && !p.file && d.file) p.file = d.file;
   }
+  // nová dlaždice Dárkové poukazy (uložená verze z administrace ji ještě nemá)
+  const dVoucher = (DEFAULTS.shop?.categories || []).find(c => c.id === 'poukazy');
+  if (dVoucher && C.shop.categories && !C.shop.categories.some(c => c.id === 'poukazy')) C.shop.categories.push(structuredClone(dVoucher));
   const tile = (C.shop.categories || []).find(c => c.id === 'ebooky');
   const dTile = (DEFAULTS.shop?.categories || []).find(c => c.id === 'ebooky');
   if (tile && dTile && tile.img === OLD_EBOOK.img) tile.img = dTile.img;

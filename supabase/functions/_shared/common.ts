@@ -38,11 +38,21 @@ export async function db(path: string, init: RequestInit = {}) {
   return t ? JSON.parse(t) : null;
 }
 export const lastStorageError = { v: '' };
-export async function signedDownload(file: string, seconds = 60 * 60 * 24 * 7) {
+export const storageKeys = () => [Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), serviceKey()].filter((k, i, a): k is string => !!k && a.indexOf(k) === i);
+export async function uploadDownload(path: string, bytes: Uint8Array, type = 'application/pdf') {
+  for (const k of storageKeys()) {
+    const r = await fetch(`${SB_URL}/storage/v1/object/downloads/${path.split('/').map(encodeURIComponent).join('/')}`, {
+      method: 'POST', headers: { apikey: k, Authorization: `Bearer ${k}`, 'Content-Type': type, 'x-upsert': 'true' }, body: bytes
+    });
+    if (r.ok) return true;
+    console.error(`upload ${path} ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  }
+  return false;
+}
+export async function signedDownload(file: string, seconds = 60 * 60 * 24 * 7, quiet = false) {
   // Úložiště zkusíme nejdřív se servisním klíčem ve formátu JWT (legacy), pak s novým tajným klíčem.
-  const keys = [Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), serviceKey()].filter((k, i, a): k is string => !!k && a.indexOf(k) === i);
-  for (const k of keys) {
-    const r = await fetch(`${SB_URL}/storage/v1/object/sign/downloads/${encodeURIComponent(file)}`, {
+  for (const k of storageKeys()) {
+    const r = await fetch(`${SB_URL}/storage/v1/object/sign/downloads/${file.split('/').map(encodeURIComponent).join('/')}`, {
       method: 'POST', headers: { apikey: k, Authorization: `Bearer ${k}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ expiresIn: seconds })
     });
@@ -52,6 +62,7 @@ export async function signedDownload(file: string, seconds = 60 * 60 * 24 * 7) {
       const u = j.signedURL || j.signedUrl;
       if (u) return u.startsWith('http') ? u : `${SB_URL}/storage/v1${u}`;
     }
+    if (quiet) continue;
     console.error(`signedDownload ${file} (${k.slice(0, 8)}…) ${r.status}: ${t.slice(0, 300)}`);
     try { const e = JSON.parse(t); lastStorageError.v = `${r.status} ${e.error || ''} ${e.message || ''}`.trim(); } catch { lastStorageError.v = String(r.status); }
   }
@@ -68,7 +79,7 @@ const mergeDeep = (def: any, val: any): any => {
   return out;
 };
 
-export type CatalogItem = { name: string; meta: string; price: number; physical: boolean; digital: boolean; file?: string };
+export type CatalogItem = { name: string; meta: string; price: number; physical: boolean; digital: boolean; file?: string; voucherOnly?: boolean };
 export const itemKey = (name: string, meta: string) => `${String(name || '').trim()}|${String(meta || '').trim()}`;
 
 export async function loadCatalog() {
@@ -88,10 +99,13 @@ export async function loadCatalog() {
     for (const p of d.products || []) {
       if (!ok(p)) continue;
       const metas = p.variants?.length ? p.variants.map((v: string) => [p.meta, v].filter(Boolean).join(' · ')) : [p.meta || ''];
-      for (const meta of metas) items.set(itemKey(p.name, meta), { name: p.name, meta, price: p.price, physical: !!p.physical, digital: !!p.digital, file: p.file || (p.digital ? defaultFiles.get(p.name) : undefined) || undefined });
+      const file = p.file || (p.digital ? defaultFiles.get(p.name) : undefined) || undefined;
+      for (const meta of metas) items.set(itemKey(p.name, meta), { name: p.name, meta, price: p.price, physical: !!p.physical, digital: !!p.digital, file });
+      // dárkový poukaz na produkt s variantami (variantu si vybere obdarovaný)
+      if (p.variants?.length && !items.has(itemKey(p.name, p.meta || ''))) items.set(itemKey(p.name, p.meta || ''), { name: p.name, meta: p.meta || '', price: p.price, physical: !!p.physical, digital: !!p.digital, file, voucherOnly: true });
     }
   }
-  return { items, shipping: checkout.shipping as { id: string; label: string; price: number; digital?: boolean }[], giftWrap: checkout.giftWrap as { label: string; price: number } };
+  return { items, brand: (defaults as any).brand as { email: string; phone: string }, shipping: checkout.shipping as { id: string; label: string; price: number; digital?: boolean }[], giftWrap: checkout.giftWrap as { label: string; price: number } };
 }
 
 // ---------- Stripe přes REST (bez knihovny) ----------

@@ -22,11 +22,16 @@ Deno.serve(async req => {
       const qty = Math.floor(Number(x.qty));
       if (!it) return json(req, { error: `Položka „${clip(x.name, 80)}“ už není v nabídce nebo se změnila cena. Obnov prosím stránku a přidej ji do košíku znovu.`, stale: true }, 409);
       if (!(qty >= 1 && qty <= 20)) return json(req, { error: 'Neplatné množství.' }, 400);
-      lines.push({ ...it, qty });
+      const voucher = !!x.voucher;
+      if (it.voucherOnly && !voucher) return json(req, { error: `U položky „${clip(x.name, 80)}“ vyber prosím variantu.`, stale: true }, 409);
+      lines.push({ ...it, qty, voucher });
     }
-    const hasDigital = lines.some(l => l.digital);
+    const hasDigital = lines.some(l => l.digital && !l.voucher);
+    const hasVoucher = lines.some(l => l.voucher);
+    const giftFor = clip(c.giftFor, 80), giftText = clip(c.giftText, 400);
+    if (hasVoucher && !giftFor) return json(req, { error: 'Napiš prosím, pro koho je dárkový poukaz.' }, 400);
     if (hasDigital && !c.digital) return json(req, { error: 'U e-knihy je potřeba potvrdit souhlas se zpřístupněním ke stažení hned po zaplacení.' }, 400);
-    const needPost = lines.some(l => l.physical);
+    const needPost = lines.some(l => l.physical && !l.voucher);
     const options = cat.shipping.filter(s => !(needPost && s.digital));
     const ship = options.find(s => s.id === b.ship) || options[0];
     const wrap = !!b.wrap;
@@ -40,9 +45,9 @@ Deno.serve(async req => {
       method: 'POST',
       body: JSON.stringify({
         name, email, phone, address,
-        items: lines.map(l => ({ name: l.name, meta: l.meta, price: l.price, qty: l.qty, physical: l.physical, digital: l.digital })),
+        items: lines.map(l => ({ name: l.name, meta: l.meta, price: l.price, qty: l.qty, physical: l.physical, digital: l.digital, ...(l.voucher ? { voucher: true } : {}) })),
         shipping: ship.label, shipping_price: ship.price || 0, gift_wrap: wrap,
-        voucher: !!c.voucher, gift_for: clip(c.giftFor), company: clip(c.company), ico: clip(c.ico, 20),
+        voucher: hasVoucher, gift_for: hasVoucher ? giftFor : null, note: hasVoucher && giftText ? `Věnování: ${giftText}` : null, company: clip(c.company), ico: clip(c.ico, 20),
         newsletter: !!c.news, total, status: 'čeká na platbu', payment: 'karta (Stripe)'
       })
     });
@@ -51,12 +56,12 @@ Deno.serve(async req => {
     const add = (name: string, desc: string, czk: number, qty = 1) => {
       li[Object.keys(li).length] = { quantity: qty, price_data: { currency: 'czk', unit_amount: Math.round(czk * 100), product_data: { name, ...(desc ? { description: desc } : {}) } } };
     };
-    for (const l of lines) add(l.name, l.meta, l.price, l.qty);
+    for (const l of lines) add(l.voucher ? `Dárkový poukaz – ${l.name}` : l.name, l.meta, l.price, l.qty);
     if (ship.price) add(`Doprava – ${ship.label}`, '', ship.price);
     if (wrap) add(cat.giftWrap.label, '', cat.giftWrap.price);
 
     const site = siteFor(req);
-    const session = await stripe('checkout/sessions', {
+    const params: Record<string, unknown> = {
       mode: 'payment',
       locale: 'cs',
       line_items: li,
@@ -64,9 +69,30 @@ Deno.serve(async req => {
       client_reference_id: order.id,
       metadata: { order_id: order.id, ...(hasDigital ? { souhlas_digitalni_obsah: `ano ${new Date().toISOString()}` } : {}) },
       payment_intent_data: { metadata: { order_id: order.id, ...(hasDigital ? { souhlas_digitalni_obsah: 'ano' } : {}) }, description: `Objednávka Kód Vědomí ${order.id.slice(0, 8)}` },
+      // faktura ke každé platbě (PDF zákazníkovi e-mailem, v Stripu Billing → Invoices)
+      invoice_creation: {
+        enabled: true,
+        invoice_data: {
+          description: `Objednávka Kód Vědomí ${order.id.slice(0, 8)}`,
+          metadata: { order_id: order.id },
+          custom_fields: Object.fromEntries([
+            { name: 'Objednávka', value: order.id.slice(0, 8) },
+            ...(clip(c.company) ? [{ name: 'Odběratel', value: clip(c.company, 30) }] : []),
+            ...(clip(c.ico, 20) ? [{ name: 'IČO odběratele', value: clip(c.ico, 20) }] : [])
+          ].map((f, i) => [i, f]))
+        }
+      },
       success_url: `${site}/?platba={CHECKOUT_SESSION_ID}#dekujeme`,
       cancel_url: `${site}/#kosik`
-    });
+    };
+    let session;
+    try { session = await stripe('checkout/sessions', params); }
+    catch (e) {
+      // kdyby Stripe odmítl vystavení faktury, platba musí jít i tak
+      console.error('checkout s fakturou selhal, zkouším bez ní', e);
+      delete params.invoice_creation;
+      session = await stripe('checkout/sessions', params);
+    }
     await db(`orders?id=eq.${order.id}`, { method: 'PATCH', body: JSON.stringify({ stripe_session: session.id }) });
     return json(req, { url: session.url });
   } catch (e) {

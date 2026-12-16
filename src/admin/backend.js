@@ -159,3 +159,10 @@ export async function updateRow(table, id, patch) {
 export async function listAdmins() { return listRows('admins', 'email'); }
 export async function addAdmin(email) { const { error } = await (await sb()).from('admins').insert({ email }); if (error) throw error; }
 export async function removeAdmin(email) { const { error } = await (await sb()).from('admins').delete().eq('email', email); if (error) throw error; }
+
+// Dárkový poukaz z objednávky (soukromé úložiště downloads/poukazy/<id>.pdf) – odkaz na 1 hodinu
+export async function voucherLink(orderId) {
+  const { data, error } = await (await sb()).storage.from('downloads').createSignedUrl(`poukazy/${orderId}.pdf`, 3600);
+  if (error) throw new Error('Poukaz zatím není vytvořený (vytvoří se po zaplacení).');
+  return data.signedUrl;
+}
