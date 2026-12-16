@@ -58,7 +58,11 @@ export default function Cart() {
           body: JSON.stringify({ items: items.map(x => ({ name: x.name, meta: x.meta || '', qty: x.qty, voucher: !!x.voucher })), ship: ship.id, wrap, customer: f })
         });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && j.url) { window.location.href = j.url; return; }
+        if (r.ok && j.url) {
+          // přihlášení k newsletteru z košíku → do seznamu odběratelů v administraci
+          if (f.news) await saveRow('subscribers', { name: f.name, email: f.email, source: 'objednávka' }).catch(() => {});
+          window.location.href = j.url; return;
+        }
         setErr(j.error || 'Platbu se teď nepodařilo připravit. Zkus to prosím za chvíli znovu.');
       } catch {
         setErr('Nepodařilo se spojit s platební bránou. Zkontroluj připojení a zkus to znovu.');
@@ -68,6 +72,7 @@ export default function Cart() {
     }
     const lines = items.map(x => `- ${x.voucher ? 'DÁRKOVÝ POUKAZ: ' : ''}${x.name}${x.meta ? ' (' + x.meta + ')' : ''} × ${x.qty} = ${czk(x.price * x.qty)}`).join('\n');
     const body = `OBJEDNÁVKA Z WEBU KÓD VĚDOMÍ\n\n${lines}\n\nDoprava: ${ship.label} (${czk(ship.price)})${wrap ? `\nDárkové balení s poštou: ${czk(checkout.giftWrap.price)}` : ''}${hasVoucher ? `\nDárkový poukaz pro: ${f.giftFor}${f.giftText ? '\nVěnování: ' + f.giftText : ''}` : ''}\nCELKEM: ${czk(total)}\n\nJméno a příjmení: ${f.name}\nTelefon: ${f.phone}\nE-mail: ${f.email}\nAdresa: ${[f.street, f.city, f.zip].filter(Boolean).join(', ') || '-'}\nFirma / IČO: ${[f.company, f.ico].filter(Boolean).join(', ') || '-'}\n\nSouhlas s obchodními podmínkami: ano\nSouhlas se zpracováním osobních údajů: ano\nOdběr novinek: ${f.news ? 'ano' : 'ne'}`;
+    if (f.news) saveRow('subscribers', { name: f.name, email: f.email, source: 'objednávka' });
     saveRow('orders', { name: f.name, email: f.email, phone: f.phone, items, shipping: ship.label, shipping_price: ship.price, gift_wrap: wrap, voucher: hasVoucher, gift_for: f.giftFor, note: f.giftText ? 'Věnování: ' + f.giftText : null, address: [f.street, f.city, f.zip].filter(Boolean).join(', '), company: f.company, ico: f.ico, newsletter: f.news, total, status: 'nová' });
     setBusy(true);
     const res = await deliver(`Web: objednávka – ${f.name} – ${czk(total)}`, body, { name: f.name, email: f.email });
