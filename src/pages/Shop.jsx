@@ -37,6 +37,7 @@ function Vouchers({ id }) {
           <h1 className="gold-caps">{d.title}</h1>
           <LotusRule />
           <p>{d.intro}</p>
+          <p className="vnote">* Dárkový poukaz se poštou nezasílá: nelze k němu vybrat Zásilkovnu, Balíkovnu ani dárkové balení s poštou. Stáhneš ho hned po zaplacení jako PDF k vytištění nebo poslání e-mailem.</p>
           <a href="#kosik" className="pill-btn pill-btn--caps">Přejít do košíku</a>
         </div>
       </div>
@@ -54,7 +55,7 @@ function Vouchers({ id }) {
           </div>
         </div>
       ))}
-      <p className="shopnote">Vybrat můžeš i víc položek, všechny budou na jednom poukazu. Jméno obdarovaného a věnování doplníš v košíku. Poukaz se vytvoří hned po zaplacení jako PDF ke stažení, platí 12 měsíců a ceny na něm nejsou. E-knihy a produkty z poukazu se nestahují hned, obdarovanému je pošleme, až poukaz uplatní e-mailem.</p>
+      <p className="shopnote">Vybrat můžeš i víc položek, všechny budou na jednom poukazu. Jméno obdarovaného a věnování doplníš v košíku. Poukaz se vytvoří hned po zaplacení jako PDF ke stažení (poštou se nezasílá)*, platí 12 měsíců a ceny na něm nejsou. E-knihy a produkty z poukazu se nestahují hned, obdarovanému je pošleme, až poukaz uplatní e-mailem.</p>
     </section>
   );
 }

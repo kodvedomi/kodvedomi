@@ -859,3 +859,4 @@ button { font: inherit; }
 .field__count { text-align: right; font-size: .8rem; opacity: .7; margin: 0 0 .6rem; }
 .sum__gift { color: #7a5226; font-weight: 600; }
 .downloads { display: flex; flex-direction: column; align-items: center; gap: .6rem; margin: 1rem 0; }
+.vnote { font-size: .9rem; font-style: italic; opacity: .85; margin: .2rem 0 1rem; }
