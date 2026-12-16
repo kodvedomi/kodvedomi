@@ -265,7 +265,7 @@
    {
     "id": "email",
     "label": "Elektronicky",
-    "note": "služby, rozbory a programy e-mailem, e-knihy ke stažení hned po zaplacení",
+    "note": "služby, rozbory a programy e-mailem, e-knihy a dárkové poukazy ke stažení hned po zaplacení",
     "price": 0,
     "digital": true
    },

@@ -32,9 +32,9 @@ Deno.serve(async req => {
     if (hasVoucher && !giftFor) return json(req, { error: 'Napiš prosím, pro koho je dárkový poukaz.' }, 400);
     if (hasDigital && !c.digital) return json(req, { error: 'U e-knihy je potřeba potvrdit souhlas se zpřístupněním ke stažení hned po zaplacení.' }, 400);
     const needPost = lines.some(l => l.physical && !l.voucher);
-    const options = cat.shipping.filter(s => !(needPost && s.digital));
+    const options = cat.shipping.filter(s => (needPost ? !s.digital : s.digital));
     const ship = options.find(s => s.id === b.ship) || options[0];
-    const wrap = !!b.wrap;
+    const wrap = needPost && !!b.wrap;
     const address = [c.street, c.city, c.zip].map(v => clip(v, 150)).filter(Boolean).join(', ');
     if ((!ship.digital || wrap) && !(clip(c.street) && clip(c.city) && clip(c.zip))) return json(req, { error: 'Pro doručení poštou vyplň prosím adresu.' }, 400);
 

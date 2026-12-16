@@ -30,11 +30,13 @@ export default function Cart() {
   // e-knihy poznáme i u položek, které se do košíku přidaly dřív (podle aktuálního ceníku)
   const digitalNames = new Set(Object.values(shop.detail || {}).flatMap(d => (d.products || []).filter(p => p.digital).map(p => p.name)));
   const hasDigital = items.some(x => !x.voucher && (x.digital || digitalNames.has(x.name)));
-  const options = checkout.shipping.filter(s => !(needPost && s.digital));
+  // bez fyzického zboží jen elektronické doručení (poukazy, služby a e-knihy se poštou neposílají)
+  const options = checkout.shipping.filter(s => (needPost ? !s.digital : s.digital));
+  const wrap = needPost && f.wrap;
   const ship = options.find(s => s.id === f.ship) || options[0];
   const physical = !ship.digital;
   const sub = items.reduce((a, x) => a + x.price * x.qty, 0);
-  const total = sub + ship.price + (f.wrap ? checkout.giftWrap.price : 0);
+  const total = sub + ship.price + (wrap ? checkout.giftWrap.price : 0);
 
   const [busy, setBusy] = useState(false);
   const submit = async e => {
@@ -42,7 +44,7 @@ export default function Cart() {
     if (!guard.ok(e.currentTarget)) { setSent('ok'); return; }
     if (!items.length) return setErr('Košík je prázdný.');
     if (!f.name.trim() || !/^\S+@\S+\.\S+$/.test(f.email) || !f.phone.trim()) return setErr('Vyplň prosím jméno a příjmení, telefon a e-mail.');
-    if ((physical || f.wrap) && (!f.street.trim() || !f.city.trim() || !f.zip.trim())) return setErr('Pro doručení poštou vyplň prosím adresu.');
+    if ((physical || wrap) && (!f.street.trim() || !f.city.trim() || !f.zip.trim())) return setErr('Pro doručení poštou vyplň prosím adresu.');
     if (!f.terms || !f.gdpr) return setErr('Pro odeslání objednávky je potřeba souhlas s obchodními podmínkami a zpracováním osobních údajů.');
     if (hasVoucher && !f.giftFor.trim()) return setErr('Napiš prosím, pro koho je dárkový poukaz.');
     if (cardOn() && hasDigital && !f.digital) return setErr('U e-knihy je potřeba potvrdit souhlas se zpřístupněním ke stažení hned po zaplacení.');
@@ -53,7 +55,7 @@ export default function Cart() {
         const r = await fetch(`${FUNCTIONS}/checkout`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', apikey: SUPABASE.key },
-          body: JSON.stringify({ items: items.map(x => ({ name: x.name, meta: x.meta || '', qty: x.qty, voucher: !!x.voucher })), ship: ship.id, wrap: f.wrap, customer: f })
+          body: JSON.stringify({ items: items.map(x => ({ name: x.name, meta: x.meta || '', qty: x.qty, voucher: !!x.voucher })), ship: ship.id, wrap, customer: f })
         });
         const j = await r.json().catch(() => ({}));
         if (r.ok && j.url) { window.location.href = j.url; return; }
@@ -65,8 +67,8 @@ export default function Cart() {
       return;
     }
     const lines = items.map(x => `- ${x.voucher ? 'DÁRKOVÝ POUKAZ: ' : ''}${x.name}${x.meta ? ' (' + x.meta + ')' : ''} × ${x.qty} = ${czk(x.price * x.qty)}`).join('\n');
-    const body = `OBJEDNÁVKA Z WEBU KÓD VĚDOMÍ\n\n${lines}\n\nDoprava: ${ship.label} (${czk(ship.price)})${f.wrap ? `\nDárkové balení s poštou: ${czk(checkout.giftWrap.price)}` : ''}${hasVoucher ? `\nDárkový poukaz pro: ${f.giftFor}${f.giftText ? '\nVěnování: ' + f.giftText : ''}` : ''}\nCELKEM: ${czk(total)}\n\nJméno a příjmení: ${f.name}\nTelefon: ${f.phone}\nE-mail: ${f.email}\nAdresa: ${[f.street, f.city, f.zip].filter(Boolean).join(', ') || '-'}\nFirma / IČO: ${[f.company, f.ico].filter(Boolean).join(', ') || '-'}\n\nSouhlas s obchodními podmínkami: ano\nSouhlas se zpracováním osobních údajů: ano\nOdběr novinek: ${f.news ? 'ano' : 'ne'}`;
-    saveRow('orders', { name: f.name, email: f.email, phone: f.phone, items, shipping: ship.label, shipping_price: ship.price, gift_wrap: f.wrap, voucher: hasVoucher, gift_for: f.giftFor, note: f.giftText ? 'Věnování: ' + f.giftText : null, address: [f.street, f.city, f.zip].filter(Boolean).join(', '), company: f.company, ico: f.ico, newsletter: f.news, total, status: 'nová' });
+    const body = `OBJEDNÁVKA Z WEBU KÓD VĚDOMÍ\n\n${lines}\n\nDoprava: ${ship.label} (${czk(ship.price)})${wrap ? `\nDárkové balení s poštou: ${czk(checkout.giftWrap.price)}` : ''}${hasVoucher ? `\nDárkový poukaz pro: ${f.giftFor}${f.giftText ? '\nVěnování: ' + f.giftText : ''}` : ''}\nCELKEM: ${czk(total)}\n\nJméno a příjmení: ${f.name}\nTelefon: ${f.phone}\nE-mail: ${f.email}\nAdresa: ${[f.street, f.city, f.zip].filter(Boolean).join(', ') || '-'}\nFirma / IČO: ${[f.company, f.ico].filter(Boolean).join(', ') || '-'}\n\nSouhlas s obchodními podmínkami: ano\nSouhlas se zpracováním osobních údajů: ano\nOdběr novinek: ${f.news ? 'ano' : 'ne'}`;
+    saveRow('orders', { name: f.name, email: f.email, phone: f.phone, items, shipping: ship.label, shipping_price: ship.price, gift_wrap: wrap, voucher: hasVoucher, gift_for: f.giftFor, note: f.giftText ? 'Věnování: ' + f.giftText : null, address: [f.street, f.city, f.zip].filter(Boolean).join(', '), company: f.company, ico: f.ico, newsletter: f.news, total, status: 'nová' });
     setBusy(true);
     const res = await deliver(`Web: objednávka – ${f.name} – ${czk(total)}`, body, { name: f.name, email: f.email });
     setBusy(false);
@@ -104,7 +106,8 @@ export default function Cart() {
             </div>
 
             <h2 className="gold-caps">Doprava</h2>
-            {needPost && <p className="ship__hint">V košíku máš fyzický produkt, proto vyber doručení. Služby ti pošleme e-mailem, e-knihy si stáhneš hned po zaplacení.</p>}
+            {needPost && <p className="ship__hint">V košíku máš fyzický produkt, proto vyber doručení. Služby ti pošleme e-mailem, e-knihy si stáhneš hned po zaplacení.{hasVoucher && <> <b>Dárkový poukaz se poštou neposílá</b>, stáhneš ho hned po zaplacení jako PDF.</>}</p>}
+            {!needPost && <p className="ship__hint">Vše dostaneš elektronicky.{hasVoucher && <> <b>Dárkový poukaz se poštou (Zásilkovna, Balíkovna) neposílá</b>, stáhneš ho hned po zaplacení jako PDF k vytištění nebo poslání.</>}</p>}
             <div className="ship">
               {options.map(s => (
                 <label key={s.id} className={`ship__opt${ship.id === s.id ? ' is-on' : ''}`}>
@@ -115,7 +118,7 @@ export default function Cart() {
               ))}
             </div>
 
-            <h2 className="gold-caps">Adresa {physical || f.wrap ? '*' : '(pro fakturu)'}</h2>
+            <h2 className="gold-caps">Adresa {physical || wrap ? '*' : '(pro fakturu)'}</h2>
             <label><span>Ulice a číslo</span><input id="c-street" autoComplete="street-address" value={f.street} onChange={set('street')} /></label>
             <div className="row2">
               <label><span>Město</span><input id="c-city" autoComplete="address-level2" value={f.city} onChange={set('city')} /></label>
@@ -138,8 +141,12 @@ export default function Cart() {
                 <p className="field__count">{f.giftText.length} / 300</p>
               </>
             )}
-            <h2 className="gold-caps">Dárek</h2>
-            <label className="check"><input id="c-wrap" type="checkbox" checked={f.wrap} onChange={set('wrap')} /><span><b>{checkout.giftWrap.label}</b> (+ {czk(checkout.giftWrap.price)})</span></label>
+            {needPost && (
+              <>
+                <h2 className="gold-caps">Dárek</h2>
+                <label className="check"><input id="c-wrap" type="checkbox" checked={f.wrap} onChange={set('wrap')} /><span><b>{checkout.giftWrap.label}</b> (+ {czk(checkout.giftWrap.price)})</span></label>
+              </>
+            )}
 
             <h2 className="gold-caps">Souhlasy</h2>
             <label className="check"><input id="c-terms" type="checkbox" checked={f.terms} onChange={set('terms')} /><span>Souhlasím s <a href="#podminky">obchodními podmínkami</a> *</span></label>
@@ -169,7 +176,7 @@ export default function Cart() {
               ))}
             </ul>
             <p className="sum__row"><span>Doprava</span><span>{ship.price ? czk(ship.price) : 'zdarma'}</span></p>
-            {f.wrap && <p className="sum__row"><span>Dárkové balení</span><span>{czk(checkout.giftWrap.price)}</span></p>}
+            {wrap && <p className="sum__row"><span>Dárkové balení</span><span>{czk(checkout.giftWrap.price)}</span></p>}
             <p className="sum__row sum__total"><span>Celkem</span><span>{czk(total)}</span></p>
             {!cardOn() && <p className="shopnote">Platbu kartou, Apple Pay a Google Pay s automatickou fakturou připravujeme. Zatím ti objednávku potvrdíme e-mailem.</p>}
           </aside>
