@@ -65,7 +65,7 @@ export default function Thanks() {
             <p>Objednávka <b>{st.order?.id}</b> je zaplacená. Potvrzení platby ti posíláme na <b>{st.order?.email}</b>.</p>
             {st.downloads?.some(d => d.voucher) && (
               <div className="downloads">
-                <p><b>Dárkový poukaz pro {st.order?.giftFor}</b> je připravený (kód {st.order?.voucherCode}). Stáhni si ho, vytiskni nebo pošli obdarovanému. Odkaz platí 30 dní.</p>
+                <p><b>Dárkový poukaz pro {st.order?.giftFor}</b> je připravený (kód {st.order?.voucherCode}). Stáhni si ho, vytiskni nebo pošli obdarovanému. Odkaz platí 30 dní. Obdarovaný poukaz uplatní e-mailem na {brand.email} s kódem poukazu, produkty a e-knihy mu pak pošleme.</p>
                 {st.downloads.filter(d => d.voucher).map(d => <a key={d.url} className="pill-btn pill-btn--caps" href={d.url} target="_blank" rel="noopener noreferrer">Stáhnout dárkový poukaz</a>)}
               </div>
             )}

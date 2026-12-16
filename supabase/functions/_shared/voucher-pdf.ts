@@ -8,6 +8,7 @@ export type VoucherData = {
   items: { name: string; meta?: string; qty?: number }[];
   code: string;             // KV-XXXX-XXXX
   validUntil: string;       // „16. 12. 2027“
+  purchased: string;        // „16. 12. 2026“
   contact: string;          // jak poukaz uplatnit
 };
 export type VoucherAssets = { bg: Uint8Array; cinzel: Uint8Array; corm500: Uint8Array; corm600i: Uint8Array; mul400: Uint8Array; mul700: Uint8Array };
@@ -85,16 +86,10 @@ export async function buildVoucherPdf(lib: { PDFDocument: any; rgb: any; fontkit
     for (const l of ded) { center(l, f.italic, 15, y, plum); y += 19; }
   }
 
-  // spodní řádek
-  const by = H - 92;
-  const left = `Kód poukazu: ${d.code}`, mid = `Platnost do ${d.validUntil}`, right = d.fromName ? `Daruje: ${d.fromName}` : '';
-  page.drawText(left, { x: 150, y: H - by, size: 10, font: f.bold, color: plum });
-  const mw = f.bold.widthOfTextAtSize(mid, 10);
-  page.drawText(mid, { x: (W - mw) / 2, y: H - by, size: 10, font: f.bold, color: plum });
-  if (right) {
-    const rs = fit(right, f.body, 10, 220, 7);
-    page.drawText(right, { x: W - 150 - f.body.widthOfTextAtSize(right, rs), y: H - by, size: rs, font: f.body, color: plum });
-  }
-  center(d.contact, f.body, 8.5, H - 72, ink);
+  // spodní část: kód, datumy, kontakt
+  center(`KÓD POUKAZU: ${d.code}`, f.bold, 11, H - 112, plum, 1);
+  const dates = [`Zakoupeno ${d.purchased}`, `platí do ${d.validUntil}`, d.fromName ? `daruje ${d.fromName}` : ''].filter(Boolean).join('  ·  ');
+  center(dates, f.body, fit(dates, f.body, 9.5, 620, 7), H - 94, ink);
+  center(d.contact, f.body, fit(d.contact, f.body, 9, 640, 7), H - 76, ink);
   return await doc.save();
 }

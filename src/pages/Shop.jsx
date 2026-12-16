@@ -54,7 +54,7 @@ function Vouchers({ id }) {
           </div>
         </div>
       ))}
-      <p className="shopnote">Vybrat můžeš i víc položek, všechny budou na jednom poukazu. Jméno obdarovaného a věnování doplníš v košíku. Poukaz se vytvoří hned po zaplacení jako PDF ke stažení, platí 12 měsíců a ceny na něm nejsou.</p>
+      <p className="shopnote">Vybrat můžeš i víc položek, všechny budou na jednom poukazu. Jméno obdarovaného a věnování doplníš v košíku. Poukaz se vytvoří hned po zaplacení jako PDF ke stažení, platí 12 měsíců a ceny na něm nejsou. E-knihy a produkty z poukazu se nestahují hned, obdarovanému je pošleme, až poukaz uplatní e-mailem.</p>
     </section>
   );
 }

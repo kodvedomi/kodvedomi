@@ -25,7 +25,8 @@ export async function ensureVoucher(order: any, contactEmail: string): Promise<s
 
   const paid = order.paid_at ? new Date(order.paid_at) : new Date();
   const until = new Date(paid); until.setFullYear(until.getFullYear() + 1);
-  const validUntil = new Intl.DateTimeFormat('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Europe/Prague' }).format(until);
+  const fmt = new Intl.DateTimeFormat('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Europe/Prague' });
+  const validUntil = fmt.format(until), purchased = fmt.format(paid);
 
   const [bg, cinzel, corm500, corm600i, mul400, mul700] = await Promise.all([
     get('media/poukaz-bg.jpg'), get('fonts/poukaz/cinzel-600.ttf'), get('fonts/poukaz/cormorant-500.ttf'),
@@ -38,7 +39,8 @@ export async function ensureVoucher(order: any, contactEmail: string): Promise<s
     items: items.map((i: any) => ({ name: i.name, meta: i.meta, qty: i.qty })),
     code: voucherCode(order.id),
     validUntil,
-    contact: `Poukaz uplatníte na ${contactEmail} · kodvedomi.com`
+    purchased,
+    contact: `Poukaz uplatníte e-mailem na ${contactEmail} – uveďte kód poukazu a domluvíme termín nebo zaslání. Platí 12 měsíců od zakoupení.`
   });
   if (!(await uploadDownload(path, pdf))) return null;
   return await signedDownload(path, VOUCHER_LINK_SECONDS);

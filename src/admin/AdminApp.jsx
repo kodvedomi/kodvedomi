@@ -39,6 +39,7 @@ const ALL = NAV.flatMap(g => g.items);
 /* ---------- přihlášení ---------- */
 function Login({ onIn }) {
   const [email, setEmail] = useState('');
+  const [q, setQ] = useState('');
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -329,7 +330,8 @@ const OPS = {
   subscribers: { title: 'Odběratelé a Kód života', text: 'Kdo se přihlásil k newsletteru nebo vyplnil „Kód tvého života“. Seznam půjde stáhnout do Excelu (CSV).' },
   admins: { title: 'Správci', text: 'Kdo se smí přihlásit do administrace (Sonia a Nela).' }
 };
-const STATUS = ['nová', 'čeká na platbu', 'zaplaceno', 'odesláno', 'vyřízeno', 'nezaplaceno', 'zrušeno'];
+const voucherCode = id => 'KV-' + String(id).replace(/-/g, '').slice(0, 8).toUpperCase().replace(/(.{4})(.{4})/, '$1-$2');
+const STATUS = ['nová', 'čeká na platbu', 'zaplaceno', 'poukaz uplatněn', 'odesláno', 'vyřízeno', 'nezaplaceno', 'zrušeno'];
 const csv = rows => {
   const keys = [...new Set(rows.flatMap(r => Object.keys(r)))];
   const esc = v => `"${String(typeof v === 'object' && v ? JSON.stringify(v) : v ?? '').replace(/"/g, '""')}"`;
@@ -373,14 +375,16 @@ function Ops({ kind, user }) {
   return (
     <div className="adm-stack">
       <div className="adm-row adm-row--between"><p className="adm-help">{rows.length} záznamů</p>{!!rows.length && <button className="adm-btn adm-btn--ghost" onClick={() => csv(rows)}>Stáhnout CSV</button>}</div>
+      {kind === 'orders' && !!rows.length && <input type="search" placeholder="Hledat podle jména, e-mailu nebo kódu poukazu (KV-…)" value={q} onChange={e => setQ(e.target.value)} />}
       {!rows.length && <div className="adm-card adm-empty"><p>Zatím tu nic není.</p></div>}
-      {rows.map(r => (
+      {rows.filter(r => { const t = q.trim().toLowerCase(); if (!t) return true; return [r.name, r.email, r.gift_for, r.voucher ? voucherCode(r.id) : ''].some(v => String(v || '').toLowerCase().includes(t)); }).map(r => (
         <details key={r.id} className="adm-card adm-rec">
           <summary>
             <b>{r.name || r.email}</b>
             <em>{new Date(r.created_at).toLocaleString('cs-CZ')}</em>
             {r.total != null && <span>{Number(r.total).toLocaleString('cs-CZ')} Kč</span>}
             {r.status && <em className="adm-badge">{r.status}</em>}
+            {kind === 'orders' && r.voucher && (r.items || []).some(i => i.voucher) && <em className="adm-badge adm-badge--gold">Poukaz {voucherCode(r.id)}{r.gift_for ? ` · pro ${r.gift_for}` : ''}</em>}
             {r.topic && <em className="adm-badge">{r.topic}</em>}
           </summary>
           <pre>{JSON.stringify(Object.fromEntries(Object.entries(r).filter(([k]) => !['id'].includes(k))), null, 2)}</pre>

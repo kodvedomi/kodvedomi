@@ -339,7 +339,7 @@ export const shop = {
   detail: {
     poukazy: {
       title: 'Dárkové poukazy',
-      intro: 'Udělej radost blízkému člověku. Vyber jednu nebo víc služeb či produktů, v košíku doplň jméno obdarovaného a věnování. Hned po zaplacení si stáhneš krásný poukaz v PDF, připravený k vytištění nebo poslání. Ceny na poukazu nejsou a platí 12 měsíců.',
+      intro: 'Udělej radost blízkému člověku. Vyber jednu nebo víc služeb či produktů, v košíku doplň jméno obdarovaného a věnování. Hned po zaplacení si stáhneš krásný poukaz v PDF, připravený k vytištění nebo poslání. Ceny na poukazu nejsou a platí 12 měsíců od zakoupení. Obdarovaný ho uplatní e-mailem s kódem poukazu: domluvíme termín služby, produkt nebo e-knihu pošleme.',
       groups: []
     },
     koucink: {
