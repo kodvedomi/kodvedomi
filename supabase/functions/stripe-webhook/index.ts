@@ -21,7 +21,7 @@ Deno.serve(async req => {
         // dárkový poukaz vytvoříme hned, ať je připravený i když zákazník zavře stránku
         try {
           const [order] = await db(`orders?id=eq.${orderId}&select=id,name,items,gift_for,note,paid_at,voucher`);
-          if (order?.voucher) await ensureVoucher(order, (await loadCatalog()).brand?.email || 'eddesonia@gmail.com');
+          if (order?.voucher) await ensureVoucher(order, (await loadCatalog()).brand?.email || 'info@kodvedomi.com');
         } catch (e) { console.error('poukaz', e); }
       } else if (ev.type === 'checkout.session.expired' || ev.type === 'checkout.session.async_payment_failed') {
         await db(`orders?id=eq.${orderId}&status=eq.${encodeURIComponent('čeká na platbu')}`, {

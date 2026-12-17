@@ -25,7 +25,7 @@ Deno.serve(async req => {
       const cat = await loadCatalog();
       if (order.voucher) {
         try {
-          const url = await ensureVoucher(order, cat.brand?.email || 'eddesonia@gmail.com');
+          const url = await ensureVoucher(order, cat.brand?.email || 'info@kodvedomi.com');
           if (url) downloads.push({ name: 'Dárkový poukaz (PDF)', url, voucher: true });
         } catch (e) { console.error('poukaz', e); }
       }
